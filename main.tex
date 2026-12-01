@@ -132,8 +132,11 @@ distribution of the service codons across the groups in the standard
 code. For the chosen
 symmetry conditions, these contributions are determined as the unique
 minimal non-negative integer solution of the corresponding system
-(Section~\ref{sec:results}), and the resulting regularities are
-consequences of that solution.
+(Section~\ref{sec:results}). The Keto/Amino balance fixes the minimal
+neutron increment. In the standard code this increment brings the
+neutron sum of the complete table exactly to the nucleon sum of
+Octet~I, although this coincidence was not used as a condition in
+deriving the assignment.
 
 Assigning values to the service codons is a formal device for treating
 the arithmetic of the complete table as a single object; neither the
@@ -933,8 +936,10 @@ Python standard library and writes four deterministic datasets:
         records the four nucleon quantities and their residues
         modulo~$37$;
   \item \texttt{prime\_divisibility\_scan.csv} scans every prime up
-        to~$97$ over three value sets: group quantities identical under
-        Key~0 and Key~1, all Key~0 quantities, and all Key~1
+        to~$97$ over three value sets: all four quantities of the
+        $17$ groups whose $T$, $P$, $N$ and $\Delta$ values coincide
+        under Key~0 and Key~1 (exactly the groups that contain no
+        service codons); all Key~0 quantities; and all Key~1
         quantities. For each prime it records the numbers of
         divisible instances, distinct nonzero values and distinct odd
         cores, together with a reference value $n/p$ for $n$ distinct
@@ -1738,10 +1743,14 @@ conditions for the service codons, whereas the global residues enter
 the divisibility conditions in the analytical derivation of Key~1
 (Section~\ref{sec:results-key1-derivation}).
 
-\paragraph{Arithmetic rarity and structural uniqueness of the
-Trp--Ile pair.}
-The neutron and proton differences of this pair are rare within the
-fixed set of canonical amino acids.
+\paragraph{Two pairs with differences $37$ and $36$ and the structural
+selection of Trp--Ile.}
+The $\mathrm{Trp}$--$\mathrm{Ile}$ pair is singled out by the structure
+of the table, not by nucleon counts: cancelling matching contributions
+in the Keto and Amino groups leaves exactly its difference. Yet among
+the $190$ pairs of canonical amino acids, only one other pair,
+$\mathrm{Trp}$--$\mathrm{Leu}$, gives the same absolute differences of
+$37$ neutrons and $36$ protons.
 
 \emph{The value $|\delta N| = 37$.} Among the $190$ pairs of
 canonical amino acids, the value $|\delta N| = 37$ occurs for only two
@@ -2588,7 +2597,33 @@ $(26,25)$ to the initiator equalize all six halves
 in $P$ and $N$. However, the total sums become
 $P=4392$ and $N=3800$ and are not divisible by $37$;
 the neutron equality with $T(\mathrm{Octet~I})=3700$
-is also lost. Key~1 fixes the minimal reconciliation
+is also lost.
+
+For any parametric key~$K$, equalizing the neutron sums of
+Purine and Pyrimidine is incompatible with this equality.
+All four service codons belong to both Octet~II and Purine.
+Therefore $T(\mathrm{Octet~I})=3700$ and
+$N(\mathrm{Pyrimidine})=1900$ do not depend on the key.
+Both differences can be expressed through the neutron sum
+of the complete table:
+\[
+\begin{aligned}
+N_K(\mathrm{Octet~II})-P(\mathrm{Octet~I})
+  &= N_K(\mathrm{All})-T(\mathrm{Octet~I})\\
+  &= N_K(\mathrm{All})-3700,\\[2pt]
+N(\mathrm{Pyrimidine})-N_K(\mathrm{Purine})
+  &= 2N(\mathrm{Pyrimidine})-N_K(\mathrm{All})\\
+  &= 2\cdot1900-N_K(\mathrm{All})\\
+  &= 3800-N_K(\mathrm{All}).
+\end{aligned}
+\]
+For every key, the sum of these differences is $3800-3700=100$.
+Under Key~1, the first difference is zero because of the
+neutron equality with Octet~I
+(Section~\ref{sec:results-key1-neutrons}). This also determines
+the second difference: the neutron sum of Pyrimidine exceeds
+that of Purine by~$100$.
+Key~1 fixes the minimal reconciliation
 of balance with divisibility, retaining this asymmetry.
 
 \subsection{Synthesis}
@@ -3061,7 +3096,17 @@ addition and the scaling of the group sums. The range of comparison
 is limited to the primes up to~$97$. Powers of primes impose
 additional divisibility conditions and are not part of this
 comparison. It is established separately that no value in the three
-sets is divisible by~$37^2$.
+sets is divisible by~$37^2$. For composite moduli the picture differs.
+All four quantities of each of the eleven groups in the Octet~I
+hierarchy are multiples of~$25$ (Section~\ref{sec:results-octetI}).
+Hence the mean distance to the nearest multiple over the $33$ groups
+restricted to the service-excluded pool (statistic \texttt{S4sense},
+Section~\ref{sec:discussion-montecarlo}) is $2.89$ for the
+modulus~$25$, that is $0.46$ of the mean expected for uniform residues,
+whereas for~$37$ it is $4.82$, or $0.52$ of the corresponding mean. For
+the nine groups used in statistic \texttt{S2} the relation is reversed:
+$4.97$ for~$25$ and $2.86$ for~$37$, that is $0.80$ and $0.31$ of the
+corresponding means for uniform residues.
 
 In addition, each positive value is reduced to its odd core by
 removing all factors of~$2$. This eliminates repetitions of the form
@@ -3526,11 +3571,16 @@ function of encoding methionine.
 The nucleon quantities refer to the adopted molecular
 and isotopic representation (Section~\ref{sec:composition}).
 Isotopic substitutions that leave the elemental composition
-unchanged alter $N$ and $T$ while preserving $P$. In the
-transition to peptide residues, some divisibilities of the
-absolute sums are lost, whereas differences between groups
-of equal cardinality are preserved under homogeneous shifts
-of the molecular quantities (Section~\ref{sec:discussion-controls}).
+unchanged alter $N$ and $T$ while preserving $P$. When free
+amino acids are replaced by peptide residues, none of the group
+sums in the service-excluded pool that were originally divisible
+by~$37$ remains divisible by~$37$. With non-negative assignments
+to the service codons, Keto/Amino neutron balance becomes
+incompatible with equality between the neutron sum of the complete
+table and the nucleon sum of Octet~I. Differences between groups
+of equal cardinality are nevertheless preserved under homogeneous
+shifts of the molecular quantities
+(Section~\ref{sec:discussion-controls}).
 The established stability of these differences therefore does
 not imply that the whole arithmetic structure is independent
 of the representation.
@@ -3586,6 +3636,13 @@ all $33$ groups (Section~\ref{sec:discussion-trpile-robustness}).
 This profile therefore does not determine the code uniquely;
 agreement of the resulting sums must be distinguished from
 agreement of the initial pool and of the assignments themselves.
+In the standard code, the equality $N_1(\mathrm{All})=T(\mathrm{Octet~I})$
+holds under every permutation of amino acids among synonymous blocks of
+equal size with methionine fixed at $\mathrm{ATG}$. Such permutations
+preserve the proton and neutron sums of the service-excluded pool and
+the Keto/Amino differences that determine Key~1 under the stated
+conditions. The nucleon sum of Octet~I is also preserved because the
+octet contains four codons of each amino acid with four or six codons.
 
 The immediate directions for further work are tests of
 sensitivity to biochemical constraints on the permutations and
