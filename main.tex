@@ -123,16 +123,14 @@ and how the results depend on the molecular form
 used to represent the amino acids.
 
 The analysis is divided into three levels. The principal regularities are established at a parametrization-independent level, at which the three stop codons and $\mathrm{ATG}$ in its initiator role are excluded and only the remaining $60$ codons are summed; these are the central results of the paper, and they involve no assigned values. To obtain sums for the complete table of $64$ codons, however, the four service codons must be given some nucleon contributions. The second level is the naive reading (Key~0), in which the stop codons are assigned zero and $\mathrm{ATG}$ is counted as methionine. Assigning zero is also a choice of value, not the absence of one. The third level is the symmetrization (Key~1), in which the four
-service codons carry derived nucleon contributions. Key~1 does not
-establish the parametrization-independent core of the structure: that
-core is already present in sums over the $60$ codons remaining after
-the service codons are excluded. The role of Key~1 is to show how the
-structure extends to the complete table, taking into account the fixed
-distribution of the service codons across the groups in the standard
-code. For the chosen
-symmetry conditions, these contributions are determined as the unique
-minimal non-negative integer solution of the corresponding system
-(Section~\ref{sec:results}). The Keto/Amino balance fixes the minimal
+service codons carry derived nucleon contributions. The parametrization-independent core of the structure is established
+already at the first level, from the sums over the remaining $60$
+codons. The task of the symmetrization is to show how this structure
+extends to the complete table, given how the standard code distributes
+the service codons across the groups. Under the chosen
+conditions, the contributions of the service codons are determined as
+the unique minimal non-negative integer solution of the corresponding
+system, Key~1 (Section~\ref{sec:results}). The Keto/Amino balance fixes the minimal
 neutron increment. In the standard code this increment brings the
 neutron sum of the complete table exactly to the nucleon sum of
 Octet~I, although this coincidence was not used as a condition in
@@ -212,11 +210,12 @@ labels are placed in parentheses:
 \delta Q(a,b)=Q(a)-Q(b).
 \]
 
-We emphasize that $P$, $N$, $T$ and $\Delta$ are not measured
-molecular masses. They are exact integer quantities derived from
-elemental composition, and all arithmetic identities reported in this
-study are exact integer relations rather than artifacts of rounding
-approximate molecular masses.
+For each amino acid, $P$, $N$, $T$ and $\Delta$ are computed from the
+elemental composition under the most-abundant-isotope convention. In
+the sums for the complete table, the contributions of the service codons
+are set by the chosen key (Section~\ref{sec:parametrization}). The group
+sums are computed exactly in integer arithmetic, so their equalities and
+divisibilities do not depend on rounding of measured molecular masses.
 
 The nucleon values for all twenty canonical amino acids are collected
 in the input dataset \texttt{amino\_acids\_nucleons.csv}, with one
@@ -370,7 +369,7 @@ the other NCBI translation tables.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{codon_table_key0.png}
+  \includegraphics[width=0.96\linewidth]{codon_table_key0.pdf}
 \caption{Standard genetic code with nucleon parameters of the encoded
 amino acids, displayed under the naive reading (Key~0), in which stop
 codons contribute zero and $\mathrm{ATG}$ is counted as methionine.
@@ -679,14 +678,11 @@ four quantities are provided in
 \paragraph{Criterion 2: roundness in the decimal system.}
 We call a positive integer quantity round in the decimal system if it
 is divisible by $10^k$ for at least one integer $k\geq1$; its degree
-of roundness is the largest such $k$. This criterion is used
-descriptively because the data contain exact multiples of $100$ and
-$1000$, notably among the parametrization-independent Octet~I sums.
-Although roundness is tied to decimal notation, the divisibility being
-tested is a property of the integer itself: $10^k\mid x$ is equivalent
-to simultaneous divisibility by $2^k$ and $5^k$. The systematic
-control across prime moduli is presented in
-Section~\ref{sec:discussion-controls}.
+of roundness is the largest such $k$. We note exact multiples of $100$ and $1000$, which occur in particular
+among the parametrization-independent Octet~I sums. Although roundness
+is tied to decimal notation, $10^k\mid x$ is equivalent to simultaneous
+divisibility of $x$ by $2^k$ and $5^k$. The results for the moduli $2$,
+$5$ and $25$ are given in Section~\ref{sec:discussion-controls}.
 
 \paragraph{Criterion 3: exact equalities.}
 At each analytical level, we compare the $P$, $N$, $T$, and $\Delta$
@@ -1154,7 +1150,7 @@ the corresponding nucleon quantities, is shown in Figure~\ref{fig:pool60}.
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.72\textwidth]{pool60_structure.png}
+\includegraphics[height=0.72\textheight]{pool60_structure.pdf}
 \caption{Structure of the service-codon-excluded 60-codon pool
 $\mathcal{C}_{\mathrm{SE}}$ (\texttt{pool60}). For each group, all four
 quantities are computed using only the non-service codons it contains; the
@@ -1400,7 +1396,7 @@ Fig.~\ref{fig:groups-key0}.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.78\textwidth]{groups_key0.png}
+  \includegraphics[height=0.72\textheight]{groups_key0.pdf}
   \caption{Nucleon quantities $T$, $P$, $N$, and $\Delta$ for all
   codon groups under Key~0. The grid, twin-group pair merging, and
   divisibility color code are the same as in
@@ -1479,7 +1475,8 @@ divisibility of Octet~I, and do not form an independent set of
 results.
 
 Mi\v{s}i\'c~\cite[Table~3]{misic2016} and Panov and Filatov~\cite{panov2024}
-reported the per-codon sums $T(\mathrm{Octet~I})=3700$ and $T_{0}(\mathrm{Octet~II})=4218$.
+previously reported the per-codon sums $T(\mathrm{Octet~I})=3700$ and
+$T_{0}(\mathrm{Octet~II})=4218$.
 Section~\ref{sec:discussion-prior-work} shows how the equality
 $T_{0}(\mathrm{Keto}\cap\mathrm{Octet~II})=T_{0}(\mathrm{Strong}\cap\mathrm{Octet~II})=2220$
 relates to the balance that Shcherbak~\cite{shcherbak1993,shcherbak2003}
@@ -1750,15 +1747,16 @@ of the table, not by nucleon counts: cancelling matching contributions
 in the Keto and Amino groups leaves exactly its difference. Yet among
 the $190$ pairs of canonical amino acids, only one other pair,
 $\mathrm{Trp}$--$\mathrm{Leu}$, gives the same absolute differences of
-$37$ neutrons and $36$ protons.
+$37$ neutrons and $36$ protons. Leucine and isoleucine form the only pair of structural isomers among
+the $20$ canonical amino acids. Both have $P=72$ and $N=59$, so the
+pairs $\mathrm{Trp}$--$\mathrm{Ile}$ and $\mathrm{Trp}$--$\mathrm{Leu}$
+have the same differences in proton count and in neutron count.
 
 \emph{The value $|\delta N| = 37$.} Among the $190$ pairs of
 canonical amino acids, the value $|\delta N| = 37$ occurs for only two
 pairs: $\mathrm{Trp}$--$\mathrm{Ile}$ and
-$\mathrm{Trp}$--$\mathrm{Leu}$. The latter gives the same value
-because $\mathrm{Leu}$ and $\mathrm{Ile}$ are isomers with identical
-nucleon counts, $P = 72$ and $N = 59$; the pair structurally realized
-through the $\mathrm{AT}$ and $\mathrm{TG}$ families is
+$\mathrm{Trp}$--$\mathrm{Leu}$; the pair structurally realized through
+the $\mathrm{AT}$ and $\mathrm{TG}$ families is
 $\mathrm{Trp}$--$\mathrm{Ile}$. The complete distribution of
 $|\delta N|$ over the $190$ pairs is provided in
 \texttt{amino\_acids\_neutron\_differences.csv}.
@@ -2298,13 +2296,14 @@ Figure~\ref{fig:groups-key1}.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.78\textwidth]{groups_key1.png}
+  \includegraphics[height=0.72\textheight]{groups_key1.pdf}
 \caption{Nucleon sums of codon groups under Key~1:
 each stop codon is assigned $(P,N)=(37,37)$,
 and the initiator $\mathrm{ATG}$ is assigned $(P,N)=(1,0)$.
 The group layout and divisibility color code are the same
 as in Figure~\ref{fig:pool60}; the comparison with Key~0
-is shown in Figure~\ref{fig:groups-key0}.
+is shown in Figure~\ref{fig:groups-key0}. The neutron sum of the complete
+table and the nucleon sum of Octet~I both equal $3700$.
 Generated by the accompanying
 \texttt{visualization.html}.}
   \label{fig:groups-key1}
