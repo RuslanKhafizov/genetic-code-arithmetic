@@ -54,9 +54,9 @@
    находится в отдельном репозитории
    [genetic-code-arithmetic-explainer](https://github.com/RuslanKhafizov/genetic-code-arithmetic-explainer)
    и размещена по адресу
-   [ruslankhafizov.github.io/genetic-code-arithmetic-explainer/?lang=ru](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/?lang=ru);
-   `explainer.html` здесь перенаправляет на неё. Для
-   воспроизведения численных результатов она не требуется.
+   [ruslankhafizov.github.io/genetic-code-arithmetic-explainer/?lang=ru](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/?lang=ru).
+   Для воспроизведения численных результатов она не
+   требуется.
 
 8. Метаданные (`LICENSE`, `LICENSE-CODE`, `CITATION.cff`),
    поддерживающие цитирование и повторное использование
@@ -498,9 +498,6 @@ Equalities не влияет. `Code_Section` обозначает раздел �
 Русская версия страницы доступна по адресу
 [https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/?lang=ru](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/?lang=ru);
 без параметра `?lang=ru` она открывается на английском.
-Файл `explainer.html` в этом репозитории — заглушка,
-перенаправляющая с прежнего адреса на новый с сохранением
-параметра языка.
 
 Страница не входит в конвейер воспроизводимости и не
 является источником опубликованных чисел: авторитетными
@@ -592,10 +589,6 @@ Equalities не влияет. `Code_Section` обозначает раздел �
 - `index.html` — перенаправляющая заглушка, чтобы GitHub Pages
   отдавал `visualization.html` по корневому адресу; в анализе
   не используется.
-- `explainer.html` — перенаправляющая заглушка: прежний адрес
-  пояснительной страницы ведёт на её новое место в репозитории
-  `genetic-code-arithmetic-explainer`, параметр `?lang=ru`
-  сохраняется; в анализе не используется.
 - `CITATION.cff` — машиночитаемые метаданные для
   цитирования в формате Citation File Format,
   используемом GitHub, Zenodo и менеджерами ссылок для

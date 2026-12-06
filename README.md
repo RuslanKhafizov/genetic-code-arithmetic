@@ -52,10 +52,9 @@ It provides:
    2.2.9 the page lives in a separate repository,
    [genetic-code-arithmetic-explainer](https://github.com/RuslanKhafizov/genetic-code-arithmetic-explainer),
    and is hosted at
-   [ruslankhafizov.github.io/genetic-code-arithmetic-explainer](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/);
-   `explainer.html` here redirects to it. It is not required
-   for reproducing any numerical result reported in the
-   preprint.
+   [ruslankhafizov.github.io/genetic-code-arithmetic-explainer](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/).
+   It is not required for reproducing any numerical result
+   reported in the preprint.
 
 8. Metadata files (`LICENSE`, `LICENSE-CODE`,
    `CITATION.cff`) supporting citation and reuse of the
@@ -451,10 +450,7 @@ which also describes how it works.
 
 The page is hosted at
 [https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/);
-`?lang=ru` in the address opens the Russian version. The file
-`explainer.html` in this repository is a stub that redirects
-from the former address to the new one and keeps the language
-parameter.
+`?lang=ru` in the address opens the Russian version.
 
 The page is not part of the reproducibility pipeline and is
 not a source of published numbers: the scripts and CSV files
@@ -544,10 +540,6 @@ though seeded for reproducibility. See its dedicated section below.
   licenses; their notices are at the top of the file.
 - `index.html` — a redirect stub so that GitHub Pages serves
   `visualization.html` at the site root; it is not used by the analysis.
-- `explainer.html` — a redirect stub: the former address of the
-  explainer page leads to its new location in the
-  `genetic-code-arithmetic-explainer` repository, keeping the
-  `?lang=ru` parameter; it is not used by the analysis.
 - `CITATION.cff` — machine-readable citation metadata in Citation
   File Format, used by GitHub, Zenodo and reference managers to
   generate citations for this repository.
