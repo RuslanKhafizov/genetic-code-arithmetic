@@ -26,9 +26,11 @@ It provides:
    input datasets and generates eighteen computed
    datasets. The script uses only the Python standard
    library and produces deterministic, bit-for-bit
-   identical output across runs. Five further scripts —
+   identical output across runs. Seven further scripts —
    `controls.py`, `mc_significance.py`, `verify_mc.py`,
-   `mc_sensitivity.py`, and `verify_mc_sensitivity.py`
+   `mc_sensitivity.py`, `verify_mc_sensitivity.py`,
+   `equal_size_permutations.py`, and
+   `verify_equal_size_permutations.py`
    — add supplementary specificity controls and a
    significance test (described in their own section
    below) and are not part of the core pipeline.
@@ -44,12 +46,16 @@ It provides:
    for reproducing any numerical result reported in the
    preprint.
 
-7. An **explainer page**, `explainer.html`, for readers:
-   a step-by-step account of the results and discussion
-   of the preprint with an interactive code table, hosted at
-   [ruslankhafizov.github.io/genetic-code-arithmetic/explainer.html](https://ruslankhafizov.github.io/genetic-code-arithmetic/explainer.html).
-   It is not required for reproducing any numerical
-   result reported in the preprint.
+7. A link to the **explainer page** for readers: a
+   step-by-step account of the results and discussion of
+   the preprint with an interactive code table. From release
+   2.2.9 the page lives in a separate repository,
+   [genetic-code-arithmetic-explainer](https://github.com/RuslanKhafizov/genetic-code-arithmetic-explainer),
+   and is hosted at
+   [ruslankhafizov.github.io/genetic-code-arithmetic-explainer](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/);
+   `explainer.html` here redirects to it. It is not required
+   for reproducing any numerical result reported in the
+   preprint.
 
 8. Metadata files (`LICENSE`, `LICENSE-CODE`,
    `CITATION.cff`) supporting citation and reuse of the
@@ -74,7 +80,7 @@ The development repository is available on GitHub at
 and the interactive visualizer is hosted at
 [ruslankhafizov.github.io/genetic-code-arithmetic](https://ruslankhafizov.github.io/genetic-code-arithmetic).
 A step-by-step explainer of the preprint is hosted at
-[ruslankhafizov.github.io/genetic-code-arithmetic/explainer.html](https://ruslankhafizov.github.io/genetic-code-arithmetic/explainer.html).
+[ruslankhafizov.github.io/genetic-code-arithmetic-explainer](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/).
 
 ## Repository contents
 
@@ -435,31 +441,20 @@ pipeline.
 
 ### Explainer page
 
-`explainer.html` is a step-by-step explainer of the preprint
-for readers. It follows the Results and Discussion sections
-in their order and summarizes the methods in its first
-chapters. The text of each step is shown next to the code
-table and the panel of 33 codon groups. On steps that show
-group sums, the page indicates which codons and assignments
-enter the calculation.
+The step-by-step explainer of the preprint for readers is a
+separate page that is not part of the article and is updated
+independently of its releases. Up to release 2.2.8 it was
+distributed in this repository as `explainer.html`; from
+release 2.2.9 it lives in a separate repository,
+[genetic-code-arithmetic-explainer](https://github.com/RuslanKhafizov/genetic-code-arithmetic-explainer),
+which also describes how it works.
 
-A hosted version is available at
-[https://ruslankhafizov.github.io/genetic-code-arithmetic/explainer.html](https://ruslankhafizov.github.io/genetic-code-arithmetic/explainer.html)
-
-The page opens in English; the RU button, or `?lang=ru` in
-the address, switches it to Russian. It is a single
-self-contained file: the texts, data, styles and program
-are inside, and no external
-libraries are loaded, so a saved copy also works offline.
-On opening, the page recomputes the group sums and the
-deterministic controls from copies of the input datasets of
-release v2.2.3 and checks them against copies of the
-published CSV files; if any value disagrees, it shows a
-warning. In Chapter 12, readers can rerun the Monte Carlo
-calculation of `mc_significance.py` and `mc_sensitivity.py`
-and compare the resulting counts with the published ones.
-The page uses the same pseudo-random number generator and
-the same seed, so a full run reproduces them exactly.
+The page is hosted at
+[https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/);
+`?lang=ru` in the address opens the Russian version. The file
+`explainer.html` in this repository is a stub that redirects
+from the former address to the new one and keeps the language
+parameter.
 
 The page is not part of the reproducibility pipeline and is
 not a source of published numbers: the scripts and CSV files
@@ -518,6 +513,10 @@ though seeded for reproducibility. See its dedicated section below.
 - `mc_sensitivity.py` and `mc_sensitivity.csv` — additional checks of
   positive distances and the model with methionine fixed.
 - `verify_mc_sensitivity.py` — an independent check of this supplement.
+- `equal_size_permutations.py` and `equal_size_permutations.csv` — an
+  exact check of the model in which methionine is fixed at ATG and the
+  other amino acids are permuted only among blocks of equal size.
+- `verify_equal_size_permutations.py` — an independent check of this table.
 
 
 ### Metadata and auxiliary files
@@ -538,12 +537,17 @@ though seeded for reproducibility. See its dedicated section below.
 - `LICENSE-CODE` — MIT License, copyright © 2025–2026 Ruslan
   Khafizov. Covers the source code (`reproduce.py`, `controls.py`,
   `mc_significance.py`, `verify_mc.py`, `mc_sensitivity.py`,
-  `verify_mc_sensitivity.py`, `visualization.html`,
-  `explainer.html`). The libraries included in `visualization.html`
+  `verify_mc_sensitivity.py`, `equal_size_permutations.py`,
+  `verify_equal_size_permutations.py`, `visualization.html`). The
+  libraries included in `visualization.html`
   (React, ReactDOM, Babel, Tailwind CSS) keep their own MIT
   licenses; their notices are at the top of the file.
 - `index.html` — a redirect stub so that GitHub Pages serves
   `visualization.html` at the site root; it is not used by the analysis.
+- `explainer.html` — a redirect stub: the former address of the
+  explainer page leads to its new location in the
+  `genetic-code-arithmetic-explainer` repository, keeping the
+  `?lang=ru` parameter; it is not used by the analysis.
 - `CITATION.cff` — machine-readable citation metadata in Citation
   File Format, used by GitHub, Zenodo and reference managers to
   generate citations for this repository.
@@ -556,7 +560,12 @@ All CSV files in this repository follow the same conventions:
 - Field delimiter: comma (`,`).
 - Quoting: all string fields are quoted with double quotes,
   all numeric fields are unquoted (equivalent to Python's
-  `csv.QUOTE_NONNUMERIC`).
+  `csv.QUOTE_NONNUMERIC`). The exceptions are
+  `mc_significance.csv`, `mc_sensitivity.csv` and
+  `equal_size_permutations.csv`. They use minimal quoting
+  (`csv.QUOTE_MINIMAL`): only fields containing a comma, a quote or a
+  line break are quoted, and the current versions of these tables have
+  no such fields.
 - List separator within a quoted field: semicolon (`;`).
 - Line ending: LF (`\n`).
 - Trailing newline: every file ends with a single LF character.
@@ -1001,6 +1010,88 @@ The p-values do not account for the full preceding search for regularities
 and are not combined. Results refer to these models, the selected groups,
 and their weights.
 
+## Exact check `equal_size_permutations.py`
+
+This separate post hoc calculation leaves the results of
+`mc_significance.py` and `mc_sensitivity.py` unchanged. As in the
+`fixed_atg_met19` model, methionine remains at ATG, but the other amino
+acids are permuted only among standard blocks of equal size: two-codon
+with two-codon, four-codon with four-codon, and six-codon with six-codon
+amino acids. Isoleucine (three codons) and tryptophan (one codon) stay in
+place. The number of codons of every amino acid therefore equals the
+standard one; only its place among blocks of the same size changes. The
+model does not describe an evolutionary process.
+
+Blocks of one size whose codons fall into the same groups are
+interchangeable. The script identifies such blocks from `codon_groups.csv`.
+All 261,273,600 permutations of the model therefore fall into 252
+equiprobable classes of 1,036,800 permutations, and within a class the
+sums of all 33 groups are identical. The classes differ in which six of the
+nine two-codon amino acids occupy the blocks ending in C and T and in which
+six-codon amino acid occupies the serine block. Each class is evaluated
+once for seven statistics: the six main summaries of `mc_significance.py`
+and S4pos from `mc_sensitivity.py`. Tail fractions are computed exactly,
+without random numbers; the denominator is the number of equiprobable
+classes. The classes give 200 distinct numerical profiles of the 33 groups,
+but fractions are counted over classes, not profiles.
+
+### Running and independently checking the analysis
+
+Python 3.8 or newer, standard library only. From the repository root:
+
+```text
+python3 equal_size_permutations.py
+python3 verify_equal_size_permutations.py
+```
+
+The script reads `amino_acids_nucleons.csv`, `genetic_code_codons.csv` and
+`codon_groups.csv`, writes `equal_size_permutations.csv`, and runs in under
+a second. The options `--data-dir` and `--output` specify the input and
+output locations. If the standard-code values differ from those published
+in `mc_significance.csv` and `mc_sensitivity.csv`, the script stops with an
+error and writes nothing.
+
+The independent `verify_equal_size_permutations.py` does not read
+`codon_groups.csv` and does not import the main script. It rebuilds groups
+from codon rules, enumerates every permutation of the amino acids of each
+block size (9!, 5! and 3!), combines the resulting distributions of group
+sums, and derives Key 1 by direct search. It derives the number of classes
+and of permutations per class itself, in two ways: from the distinct
+assignments of amino acids to kinds of blocks and from the factorials of
+the numbers of identical blocks. It then checks all three integer columns,
+the observed values, means and fractions against
+`equal_size_permutations.csv` and stops with an error on any mismatch. The
+`--reference` option selects the CSV to check. The check takes about two
+seconds.
+
+### Results
+
+Tails: an event for S1, `>=` for S2 and S3, `<=` for the mean distances;
+equality is included.
+
+| Statistic | Observed | Class mean | Tail classes | Fraction |
+|---|---:|---:|---:|---:|
+| S1 | 1 | 1.0000 | 252 of 252 | 1.000 |
+| S2 | 13 | 12.2024 | 45 of 252 | 0.179 |
+| S3 | 14 | 11.5238 | 40 of 252 | 0.159 |
+| S4sense | 4.8182 | 5.1012 | 59 of 252 | 0.234 |
+| S4pos | 6.1154 | 6.2981 | 76 of 252 | 0.302 |
+| S4a | 5.5606 | 5.5123 | 108 of 252 | 0.429 |
+| S4b | 4.6364 | 4.9531 | 58 of 252 | 0.230 |
+
+The proton and neutron sums of the entire service-excluded pool, the
+Keto/Amino differences, the Key 1 assignment and the nucleon sum of
+Octet I are the same in all classes; the sums of some groups differ
+between classes. S1 therefore holds everywhere, and in every class the neutron sum
+of the complete table under Key 1 equals the nucleon sum of Octet I (3700).
+Of the 36 S2 quantities, 28 are constant, including 12 of the 13
+divisibilities of the standard code; S2 takes the values 12, 13 and 14.
+Under these permutations the standard code does not fall in the rare tail
+for any statistic. This model and `fixed_atg_met19` differ only in whether
+permutations among blocks of different sizes are allowed. The analysis is
+post hoc; results refer to this model, the selected groups, and their
+weights.
+
 ## Detailed dataset descriptions
 
 The per-file descriptions below document every column and computation rule.
@@ -1024,8 +1115,10 @@ The per-file descriptions below document every column and computation rule.
 - [position_axis_analysis.csv](#position_axis_analysiscsv)
 - [prime_divisibility_scan.csv](#prime_divisibility_scancsv)
 - [position_asymmetry_ncbi.csv](#position_asymmetry_ncbicsv)
+- [representation_sensitivity.csv](#representation_sensitivitycsv)
 - [mc_significance.csv](#mc_significancecsv)
 - [mc_sensitivity.csv](#mc_sensitivitycsv)
+- [equal_size_permutations.csv](#equal_size_permutationscsv)
 
 ### amino_acids_nucleons.csv
 
@@ -1185,7 +1278,7 @@ amino acids from different groups are always odd.
 
 The table includes all integer values of $\lvert\delta N(i,j)\rvert$ from 0 to the observed maximum of 61.
 Integer values for which no amino acid pair exists are explicitly listed with
-Number_of_Pairs = 0 and Amino_Acid_Pairs = "No pairs found".
+Number_Of_Pairs = 0 and Amino_Acid_Pairs = "No pairs found".
 
 Of the 62 possible integer values in this range, 47 correspond to at least one
 amino acid pair, and 15 are not realized by any pair: 7 odd and 8 even. The
@@ -1259,7 +1352,7 @@ of canonical amino acids, since 37 is odd.
 
 The table includes all integer values of $\lvert\delta P(i,j)\rvert$ from 0 to the observed maximum of 68.
 Integer values for which no amino acid pair exists are explicitly listed with
-Number_of_Pairs = 0 and Amino_Acid_Pairs = "No pairs found".
+Number_Of_Pairs = 0 and Amino_Acid_Pairs = "No pairs found".
 
 Of the 69 possible integer values in this range, 30 correspond to at least one
 amino acid pair, and 39 are not realized by any pair. Of these, 34 are all the
@@ -1319,7 +1412,7 @@ Only non-negative integer differences are possible by construction.
 
 The table includes all integer values of $\lvert\delta T(i,j)\rvert$ from 0 to the observed maximum of 129.
 Integer values for which no amino acid pair exists are explicitly listed with
-Number_of_Pairs = 0 and Amino_Acid_Pairs = "No pairs found".
+Number_Of_Pairs = 0 and Amino_Acid_Pairs = "No pairs found".
 
 Of the 130 possible integer values in this range, 72 correspond to at least one
 amino acid pair, and 58 are not realized by any pair.
@@ -2426,3 +2519,20 @@ This is a supplementary exploratory analysis, separate from
 - `N_Trials`, `Seed` — the number of trials and the random seed.
 - `Observed_Positive_Count` — the number of positive distances in the standard set of 132 (104); a diagnostic for the whole set, repeated for all three statistics.
 - `All_Zero_Trials` — the number of random codes with all 132 distances zero; also repeated within a model.
+
+### equal_size_permutations.csv
+
+Output of `equal_size_permutations.py`: seven rows, one per statistic. This
+is an exact enumeration, not a Monte Carlo run; a supplementary post hoc
+analysis, separate from `mc_significance.csv`, `mc_sensitivity.csv` and the
+deterministic pipeline.
+
+- `Null_Model` — `equal_size_fixed_atg_met`.
+- `Statistic` — `S1`, `S2`, `S3`, `S4sense`, `S4pos`, `S4a` or `S4b`.
+- `Tail` — `event` for S1, `>=` for S2 and S3, `<=` for the mean distances.
+- `Observed` — the standard code's value.
+- `Null_Mean` — the mean statistic over the equiprobable classes; for S1, the fraction of classes in which the event holds.
+- `Tail_Classes` — the number of classes in the tail, including equality.
+- `N_Classes` — the number of equiprobable classes (252).
+- `Tail_Fraction` — the exact fraction `Tail_Classes / N_Classes`.
+- `Permutations_Per_Class` — the number of permutations of the model in each class (1,036,800).

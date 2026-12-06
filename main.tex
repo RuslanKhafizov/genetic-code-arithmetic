@@ -73,7 +73,8 @@ Controls highlight third-position groupings and~$37$
 under chosen measures. Monte Carlo comparison with random permutations of amino acids
 among synonymous blocks shows an atypical proximity of the
 standard-code group sums to multiples of~$37$; the result persists
-when methionine is held fixed. These group-sum patterns depend
+when methionine is held fixed but not when amino acids are permuted
+only among blocks of equal size. These group-sum patterns depend
 jointly on codon multiplicity and nucleon composition.
 \end{abstract}
 
@@ -898,7 +899,11 @@ numerical claim can be traced to a specific cell or to a documented
 exact combination of cells in the output files.
 
 Neither \texttt{reproduce.py} nor \texttt{controls.py} uses
-randomization. Randomization is used in the main Monte Carlo
+randomization, and neither does the exact check of permutations
+among blocks of equal size (\texttt{equal\_size\_permutations.py}
+and its independent implementation
+\texttt{verify\_equal\_size\_permutations.py}). Randomization is
+used in the main Monte Carlo
 calculation (\texttt{mc\_significance.py}), the additional checks
 (\texttt{mc\_sensitivity.py}), and their independent
 implementations (\texttt{verify\_mc.py} and
@@ -966,7 +971,8 @@ Section~\ref{sec:discussion-controls}.
 The accompanying repository contains the manuscript sources, five
 input datasets, 18 core computed datasets, four control datasets, the
 two Monte Carlo summary tables \texttt{mc\_significance.csv} and
-\texttt{mc\_sensitivity.csv}, six Python scripts and the interactive
+\texttt{mc\_sensitivity.csv}, the exact-check table
+\texttt{equal\_size\_permutations.csv}, eight Python scripts and the interactive
 visualizer. Complete run commands and
 descriptions of the dataset columns are provided in the repository
 README:
@@ -3387,6 +3393,34 @@ This probability describes the proximity of group quantities
 to multiples of $37$ after the same key-derivation procedure
 has been applied to every code being compared.
 
+In an additional post hoc check, methionine is again fixed at
+$\mathrm{ATG}$, but the other amino acids are permuted only among
+blocks of equal size. Isoleucine and tryptophan stay in place: no
+other permutable amino acid has a block of the same size. The group
+sums then depend only on which six of the nine two-codon amino acids
+occupy the blocks ending in $\mathrm{C}$ and~$\mathrm{T}$ and on
+which of the three six-codon amino acids occupies the serine block.
+The permutations therefore fall into $252$ equiprobable classes with
+identical sums within each class, and the tail fractions are computed
+by exact enumeration. The proton and neutron sums of the entire
+service-excluded pool, the Keto/Amino differences, the Key~1
+assignment and the nucleon sum of Octet~I are the same in all classes. Of the $36$ quantities in
+\texttt{S2}, $28$ are constant, including $12$ of the $13$
+divisibilities of the standard code; across the classes, \texttt{S2}
+equals $12$, $13$ or~$14$. A result at least as extreme as the
+observed one occurs in $45$ of the $252$ classes for \texttt{S2}, in
+$59$ for \texttt{S4sense} and in $76$ for \texttt{S4pos}. For
+\texttt{S3}, \texttt{S4a} and \texttt{S4b} the corresponding numbers
+are $40$, $108$ and $58$, and \texttt{S1} holds in every class. Thus,
+under these permutations the standard code does not fall in the rare
+tail for any summary. The calculation uses no random numbers and is
+implemented in \texttt{equal\_size\_permutations.py}; the results are
+provided in \texttt{equal\_size\_permutations.csv}. The independent
+implementation \texttt{verify\_equal\_size\_permutations.py}
+enumerates the permutations within each block size, combines the
+resulting distributions and reproduces the number of classes and all
+fractions exactly.
+
 Under the chosen model of random amino acid reassignment,
 the standard code stands out primarily through the properties
 of its service-excluded pool. More group quantities are exactly
@@ -3398,7 +3432,11 @@ divisibilities alone. The divisibility count and the overall mean
 distance are linked: exact divisibilities enter this mean with
 zero distance. These results describe different aspects of the
 same arithmetic structure. Fixing methionine at $\mathrm{ATG}$
-also preserves this atypicality. Proximity to multiples persists when
+also preserves this atypicality. It does not persist when amino acids
+are permuted only among blocks of equal size. The two models with
+methionine fixed differ only in whether permutations among blocks of
+different sizes, which change the number of codons of the permuted
+amino acids, are allowed. Proximity to multiples persists when
 service codons are restored under the two formal assignments;
 after Key~1 is re-derived, the deviation from random codes
 is less pronounced.
@@ -3559,9 +3597,11 @@ The results characterize the arithmetic structure of the
 genetic code table under explicitly specified counting rules.
 Each codon is counted once, so the weight of an amino acid
 is set by the number of codons encoding it in the group
-considered. Such sums do not describe the composition of a
-particular protein or cell, where codon usage frequencies
-matter. The service-excluded pool is likewise an analytical
+considered. Such sums do not describe the amino acid composition of a
+particular protein or cell: the composition of a protein is determined
+by its sequence, and the total composition of a cell's proteins also
+depends on the abundance of each protein. The service-excluded pool is
+likewise an analytical
 object: excluding $\mathrm{ATG}$ together with the three stop
 codons separates the results from the choice of service-codon
 assignments, but does not mean that $\mathrm{ATG}$ lacks its
@@ -3597,17 +3637,25 @@ probability of finding an arbitrary arithmetic regularity after
 a search over groups, moduli, and metrics. Dependencies between
 quantities are preserved in every permutation and are accounted
 for in the comparison, but recurring relations receive
-additional weight in the summaries. The robustness of the
-conclusions to changes in these weights and to other null
-models remains a separate question.
+additional weight in the summaries; the robustness of the
+conclusions to changes in these weights remains a separate
+question. With methionine fixed and permutations only among
+blocks of equal size, the number of divisibilities in the nine
+groups is at least the standard value in $45$ of $252$ classes.
+The mean distance to the nearest multiple of~$37$ over the $33$
+groups is at most the standard value in $59$ of $252$ classes
+(Section~\ref{sec:discussion-montecarlo}). The rarity of both
+measures therefore depends on whether permutations among blocks
+of different sizes are allowed.
 
 The uniqueness of Key~1 refers to the minimum under the
 adopted conditions: equal assignments to the three stop codons,
 non-negative integer parameters, Keto/Amino balance, and
 separate divisibility of the total sums $P$ and $N$ by~$37$.
-The same minimum is also given by other additional conditions,
-in particular by an additional balance in~$\Delta$
-(Section~\ref{sec:results-key1-uniqueness}). The coincidence of
+If, with the other conditions retained, divisibility is replaced
+by equality of $\Delta$ between Purine and Pyrimidine, the minimum
+also coincides with Key~1 (Section~\ref{sec:results-key1-uniqueness}).
+The coincidence of
 the results follows from the properties of the service-excluded
 pool and is not an independent confirmation. The uniqueness of
 the minimum does not imply a unique choice of conditions. The
@@ -3637,7 +3685,8 @@ agreement of the resulting sums must be distinguished from
 agreement of the initial pool and of the assignments themselves.
 In the standard code, the equality $N_1(\mathrm{All})=T(\mathrm{Octet~I})$
 holds under every permutation of amino acids among synonymous blocks of
-equal size with methionine fixed at $\mathrm{ATG}$. Such permutations
+equal size with methionine fixed at $\mathrm{ATG}$
+(Section~\ref{sec:discussion-montecarlo}). Such permutations
 preserve the proton and neutron sums of the service-excluded pool and
 the Keto/Amino differences that determine Key~1 under the stated
 conditions. The nucleon sum of Octet~I is also preserved because the
@@ -3746,8 +3795,8 @@ reproduce the entire resulting group profile of the standard
 code with other assignments. This profile alone therefore does
 not determine the standard code uniquely.
 
-Permutation tests show that, with the synonymous blocks
-preserved, random redistribution of the amino acids rarely
+Permutation tests show that random redistribution of the amino
+acids among all synonymous blocks rarely
 produces an equally high concentration of group quantities
 near multiples of~$37$. The deviation is most pronounced in
 the service-excluded pool: for the number of divisibilities
@@ -3755,7 +3804,11 @@ and the mean distance, the nominal values are
 $p_{\mathrm{MC}}=4.0\times10^{-5}$ and $2.74\times10^{-4}$,
 respectively. Proximity to multiples persists after exact hits
 are excluded, and fixing methionine at $\mathrm{ATG}$ does not
-remove the atypicality either. These dependent checks
+remove the atypicality either. If amino acids are permuted only
+among blocks of equal size, the standard code does not stand out in
+any summary: the rarity depends on permutations among blocks of
+different sizes, which change the number of codons of the amino
+acids. These dependent checks
 characterize different aspects of the observed agreement under
 the adopted models; they do not give a probability that the
 code arose by chance.
