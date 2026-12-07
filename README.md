@@ -67,19 +67,23 @@ It provides:
 
 ## Citation
 
-A machine-readable citation record is provided in
-`CITATION.cff`. The preprint is deposited as a separate
-publication record at Zenodo:
-[DOI:10.5281/zenodo.20751290](https://doi.org/10.5281/zenodo.20751290).
-The complete package of data and code supporting this work
-is archived as a separate record at Zenodo:
-[DOI:10.5281/zenodo.20360037](https://doi.org/10.5281/zenodo.20360037).
-The development repository is available on GitHub at
-[github.com/RuslanKhafizov/genetic-code-arithmetic](https://github.com/RuslanKhafizov/genetic-code-arithmetic),
-and the interactive visualizer is hosted at
-[ruslankhafizov.github.io/genetic-code-arithmetic](https://ruslankhafizov.github.io/genetic-code-arithmetic).
-A step-by-step explainer of the preprint is hosted at
-[ruslankhafizov.github.io/genetic-code-arithmetic-explainer](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/).
+A machine-readable citation record is provided in `CITATION.cff`.
+
+Separate records at Zenodo:
+
+- **preprint** —
+  [DOI:10.5281/zenodo.20751290](https://doi.org/10.5281/zenodo.20751290);
+- **data and code** — the complete package supporting this work:
+  [DOI:10.5281/zenodo.20360037](https://doi.org/10.5281/zenodo.20360037).
+
+Online:
+
+- **development repository** on GitHub —
+  [github.com/RuslanKhafizov/genetic-code-arithmetic](https://github.com/RuslanKhafizov/genetic-code-arithmetic);
+- **interactive visualizer** —
+  [ruslankhafizov.github.io/genetic-code-arithmetic](https://ruslankhafizov.github.io/genetic-code-arithmetic);
+- **step-by-step explainer of the preprint** —
+  [ruslankhafizov.github.io/genetic-code-arithmetic-explainer](https://ruslankhafizov.github.io/genetic-code-arithmetic-explainer/).
 
 ## Repository contents
 
@@ -506,8 +510,9 @@ though seeded for reproducibility. See its dedicated section below.
   Monte Carlo error, as a guard against coding error.
 
 
-- `mc_sensitivity.py` and `mc_sensitivity.csv` — additional checks of
-  positive distances and the model with methionine fixed.
+- `mc_sensitivity.py`, `mc_sensitivity.csv` and `group_weight_sensitivity.csv`
+  — additional checks of positive distances, of the model with methionine
+  fixed, and of the summaries with repeated groups counted once.
 - `verify_mc_sensitivity.py` — an independent check of this supplement.
 - `equal_size_permutations.py` and `equal_size_permutations.csv` — an
   exact check of the model in which methionine is fixed at ATG and the
@@ -553,8 +558,9 @@ All CSV files in this repository follow the same conventions:
 - Quoting: all string fields are quoted with double quotes,
   all numeric fields are unquoted (equivalent to Python's
   `csv.QUOTE_NONNUMERIC`). The exceptions are
-  `mc_significance.csv`, `mc_sensitivity.csv` and
-  `equal_size_permutations.csv`. They use minimal quoting
+  `mc_significance.csv`, `mc_sensitivity.csv`,
+  `group_weight_sensitivity.csv` and `equal_size_permutations.csv`.
+  They use minimal quoting
   (`csv.QUOTE_MINIMAL`): only fields containing a comma, a quote or a
   line break are quoted, and the current versions of these tables have
   no such fields.
@@ -924,7 +930,8 @@ disagree beyond its tolerance.
 
 No multiplicity correction was applied. Equal weights for table entries
 do not imply independent groups or equal weights for structural properties:
-repeated quantities retain their full multiplicities.
+repeated quantities retain their full multiplicities. The check with
+repeated groups counted once is described in the next section.
 
 ## Additional checks in `mc_sensitivity.py`
 
@@ -943,8 +950,9 @@ the conditional model examines the role of that choice. Block sizes are
 fixed, but the number of codons assigned to a particular permuted amino
 acid can change. Neither model describes an evolutionary process.
 
-S2 and S4sense retain their original definitions and weights. Repeated
-groups retain their full multiplicities. **S4pos** is the mean of only
+S2 and S4sense retain their original definitions and weights. In
+`mc_sensitivity.csv`, repeated groups retain their full multiplicities;
+the version with repeated groups counted once is described below. **S4pos** is the mean of only
 the positive distances within the same set of 132 distances; their number
 is recalculated for every code. The standard code has 104 positive distances
 with a sum of 636. If all distances are zero, the statistic is defined as 0;
@@ -965,18 +973,28 @@ python3 verify_mc_sensitivity.py
 The main supplementary run uses 1,000,000 trials per model and seed 0.
 Each model has a separate generator initialised with that seed.
 The script reads `amino_acids_nucleons.csv`, `genetic_code_codons.csv` and
-`codon_groups.csv` and writes `mc_sensitivity.csv`. The options `--data-dir`,
-`--output`, `--trials` and `--seed` specify the input/output locations and
-run parameters.
+`codon_groups.csv` and writes `mc_sensitivity.csv` and
+`group_weight_sensitivity.csv`. The options `--data-dir`, `--output`,
+`--weights-output`, `--trials` and `--seed` specify the input/output locations and
+run parameters. If `--output` or `--weights-output` is given, only the
+tables named there are written, so a short trial run cannot overwrite the
+published tables; one path for both tables is refused before the run.
 
 The independent `verify_mc_sensitivity.py` uses seed 12345 and 1,000,000
 trials per model. It rebuilds groups from codon rules, does not read
 `codon_groups.csv`, does not import the main script, and compares observed
 values, null means and tail probabilities. Means and probabilities are
 checked against a tolerance of five combined Monte Carlo standard errors;
-zero variance requires exact agreement. All six rows passed verification.
-The `--reference` option selects the CSV to check; the optional `--output`
-argument saves a detailed verification table.
+zero variance requires exact agreement. Before sampling, it checks the
+tables themselves exactly: one seed and one trial count in all rows,
+Wilson bounds recomputed from the tail counts, admissible counter values
+and equal repeated fields. It derives the classes of repeated groups
+itself from the number of codons of each amino acid in a group. All six rows of `mc_sensitivity.csv` and all fourteen rows of
+`group_weight_sensitivity.csv` passed verification. The `--reference` and
+`--weights-reference` options select the CSVs to check; the optional
+`--output` and `--weights-output` arguments save detailed verification
+tables. A report path may not coincide with the other report or with a
+table being checked; such a run is refused before sampling.
 
 ### Results
 
@@ -1001,6 +1019,66 @@ These analyses are post hoc; no multiplicity correction was applied.
 The p-values do not account for the full preceding search for regularities
 and are not combined. Results refer to these models, the selected groups,
 and their weights.
+
+### Repeated groups counted once
+
+Some groups in S2, S4sense and S4pos repeat one another in composition,
+that is, in the number of codons of each amino acid, service codons
+excluded. These repeats are set by the block structure of the code and are
+the same in every code of both models:
+
+- the twin groups (Keto and Strong, Amino and Weak, and their intersections
+  with the octets) and the groups {C} and {T} in the whole code and in
+  Octet II have pairwise identical compositions;
+- the six 16-codon groups of Octet I are identical and make up exactly half
+  of the octet, and its four 8-codon groups exactly a quarter;
+- the Pyrimidine group and its intersection with Octet II each combine the
+  corresponding groups {C} and {T} and are therefore exactly twice either
+  of them.
+
+`mc_sensitivity.py` recomputes the three statistics on the same random
+codes under two rules and writes the result to
+`group_weight_sensitivity.csv`; `mc_sensitivity.csv` is unchanged.
+
+- `identical_once` — groups of identical composition are counted once:
+  19 of the 33 groups remain, and seven of the nine S2 groups (Strong
+  coincides with Keto, Weak with Amino).
+- `proportional_once` — groups of proportional composition are also
+  counted once: 15 groups remain. A class of proportional groups is
+  represented either by its largest group (`largest`: Octet I, Pyrimidine)
+  or by its smallest (`smallest`); both rows are reported. For S2 this
+  rule changes nothing: the seven groups contain no proportional pairs,
+  so S2 is reported once.
+
+The rules depend only on group composition, not on observed values. The
+analysis is post hoc: the rules were written down after an exploratory
+run of 100,000 trials, so the table includes every variant rather than a
+selected one.
+
+| Model | Statistic | Rule | Representative | Groups | Observed | Null mean | Tail hits | p_MC |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| relabel20 | S2 | identical_once | any | 7 | 8.0000 | 0.7881 | 97 | 0.000098 |
+| relabel20 | S4sense | identical_once | any | 19 | 5.6184 | 9.2722 | 242 | 0.000243 |
+| relabel20 | S4pos | identical_once | any | 19 | 6.7778 | 9.5336 | 998 | 0.000999 |
+| relabel20 | S4sense | proportional_once | largest | 15 | 5.3667 | 9.3811 | 76 | 0.000077 |
+| relabel20 | S4pos | proportional_once | largest | 15 | 6.4400 | 9.6370 | 303 | 0.000304 |
+| relabel20 | S4sense | proportional_once | smallest | 15 | 5.6500 | 9.2662 | 413 | 0.000414 |
+| relabel20 | S4pos | proportional_once | smallest | 15 | 6.7800 | 9.5187 | 1774 | 0.001775 |
+| fixed_atg_met19 | S2 | identical_once | any | 7 | 8.0000 | 0.8004 | 96 | 0.000097 |
+| fixed_atg_met19 | S4sense | identical_once | any | 19 | 5.6184 | 9.2765 | 235 | 0.000236 |
+| fixed_atg_met19 | S4pos | identical_once | any | 19 | 6.7778 | 9.5400 | 998 | 0.000999 |
+| fixed_atg_met19 | S4sense | proportional_once | largest | 15 | 5.3667 | 9.4111 | 63 | 0.000064 |
+| fixed_atg_met19 | S4pos | proportional_once | largest | 15 | 6.4400 | 9.6680 | 294 | 0.000295 |
+| fixed_atg_met19 | S4sense | proportional_once | smallest | 15 | 5.6500 | 9.2752 | 374 | 0.000375 |
+| fixed_atg_met19 | S4pos | proportional_once | smallest | 15 | 6.7800 | 9.5283 | 1590 | 0.001591 |
+
+For comparison, with full multiplicities (`mc_sensitivity.csv`), p_MC in
+the main model is 0.000040 for S2, 0.000274 for S4sense and 0.001602 for
+S4pos. Counting repeats once raises p for S2 to 0.000098 and moves p for
+S4sense and S4pos in either direction, depending on the rule and the
+representative. The deviation from random codes persists in every row.
+All p-values are nominal; no multiplicity correction was applied. Results
+refer to these two rules; other weighting schemes were not examined.
 
 ## Exact check `equal_size_permutations.py`
 
@@ -1110,6 +1188,7 @@ The per-file descriptions below document every column and computation rule.
 - [representation_sensitivity.csv](#representation_sensitivitycsv)
 - [mc_significance.csv](#mc_significancecsv)
 - [mc_sensitivity.csv](#mc_sensitivitycsv)
+- [group_weight_sensitivity.csv](#group_weight_sensitivitycsv)
 - [equal_size_permutations.csv](#equal_size_permutationscsv)
 
 ### amino_acids_nucleons.csv
@@ -2031,8 +2110,8 @@ own status:
 An empty numeric cell always means "not defined"; zero is never used to
 denote absence. If the selected model has no stop positions, the stop
 parameter does not exist and its field remains empty. The ATG parameter
-is filled only when the corresponding component and procedure have
-a solution. Boolean columns are left empty rather than set to
+is filled only when the status of the corresponding component and
+procedure is `unique`. Boolean columns are left empty rather than set to
 `False` when the underlying result is undefined.
 
 #### Reading the standard code
@@ -2499,6 +2578,8 @@ Output of `mc_sensitivity.py`: six rows, three statistics in two models.
 This is a supplementary exploratory analysis, separate from
 `mc_significance.csv` and the deterministic pipeline.
 
+#### Columns
+
 - `Null_Model` — `relabel20` or `fixed_atg_met19`.
 - `Statistic` — `S2`, `S4sense` or `S4pos`.
 - `Tail` — `>=` for S2, `<=` for both mean-distance statistics.
@@ -2512,12 +2593,41 @@ This is a supplementary exploratory analysis, separate from
 - `Observed_Positive_Count` — the number of positive distances in the standard set of 132 (104); a diagnostic for the whole set, repeated for all three statistics.
 - `All_Zero_Trials` — the number of random codes with all 132 distances zero; also repeated within a model.
 
+### group_weight_sensitivity.csv
+
+Output of `mc_sensitivity.py`: fourteen rows, seven per model. The same
+statistics S2, S4sense and S4pos as in `mc_sensitivity.csv`, on the same
+random codes, but with repeated groups counted once. This is a
+supplementary post hoc analysis, separate from `mc_significance.csv` and
+the deterministic pipeline.
+
+#### Columns
+
+- `Null_Model` — `relabel20` or `fixed_atg_met19`.
+- `Statistic` — `S2`, `S4sense` or `S4pos`.
+- `Group_Rule` — `identical_once` (groups of identical composition counted once) or `proportional_once` (groups of proportional composition also counted once).
+- `Representative` — the group that represents a class: `any` for identical groups (their values are equal), `largest` or `smallest` for proportional ones.
+- `N_Groups` — the number of groups counted: 7 for S2, 19 or 15 for the mean distances.
+- `N_Values` — the number of quantities, `4 × N_Groups`.
+- `Tail` — `>=` for S2, `<=` for both mean-distance statistics.
+- `Observed` — the standard code's value.
+- `Null_Mean` — the mean statistic across random codes, weighting each code equally.
+- `Null_SD` — the sample standard deviation across random codes (divisor M−1).
+- `Tail_Count` — the number of tail hits.
+- `P_MC` — `(Tail_Count+1)/(N_Trials+1)`.
+- `CI_Low`, `CI_High` — the 95% Wilson interval for `Tail_Count/N_Trials`.
+- `N_Trials`, `Seed` — the number of trials and the random seed.
+- `Observed_Positive_Count` — the number of positive distances among the standard code's `N_Values` quantities.
+- `All_Zero_Trials` — the number of random codes with all `N_Values` distances zero.
+
 ### equal_size_permutations.csv
 
 Output of `equal_size_permutations.py`: seven rows, one per statistic. This
 is an exact enumeration, not a Monte Carlo run; a supplementary post hoc
 analysis, separate from `mc_significance.csv`, `mc_sensitivity.csv` and the
 deterministic pipeline.
+
+#### Columns
 
 - `Null_Model` — `equal_size_fixed_atg_met`.
 - `Statistic` — `S1`, `S2`, `S3`, `S4sense`, `S4pos`, `S4a` or `S4b`.
