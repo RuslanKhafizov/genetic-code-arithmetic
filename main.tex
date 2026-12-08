@@ -91,14 +91,14 @@ basic structure of the standard code was already
 established at the early stages of biological
 evolution~\cite{crick1968}. Any organizational regularities present in its arithmetic structure therefore require precise analysis as one of the few potential sources of information about the early stages of life.
 
-The arithmetic structure of the standard genetic code has been studied since shortly after its decipherment. Yu.~B.~Rumer~\cite{rumer1966,rumer1968} introduced the partition of the $64$ codons into two classes of $32$ codons each, Octet~I (the eight four-fold degenerate families) and Octet~II (the remaining codons), related by the involution $R = (\mathrm{T} \leftrightarrow \mathrm{G}, \mathrm{C} \leftrightarrow \mathrm{A})$. Shcherbak~\cite{shcherbak1993,shcherbak2003} showed that for several codon
+The formal structure of the standard genetic code has been studied since shortly after its decipherment. Yu.~B.~Rumer~\cite{rumer1966,rumer1968} introduced the partition of the $64$ codons into two classes of $32$ codons each, Octet~I (the eight four-fold degenerate families) and Octet~II (the remaining codons), related by the involution $R = (\mathrm{T} \leftrightarrow \mathrm{G}, \mathrm{C} \leftrightarrow \mathrm{A})$. Shcherbak~\cite{shcherbak1993,shcherbak2003} showed that for several codon
 groups the amino acid nucleon sums are divisible by~$37$. In joint work
 with Makukov~\cite{makukov2013}, he gave a systematic account of these regularities. Panov and Filatov~\cite{panov2024} revisited and extended this analysis, using per-codon counting, which forms the methodological basis of the present study.
 
 The present analysis uses the proton and neutron counts of the twenty canonical amino acids in their free neutral forms under the most-abundant-isotope convention; once these conventions are fixed, the counts are uniquely determined. These quantities are considered together with two natural grouping systems defined independently of the nucleon arithmetic. The first is the Rumer partition. The second is
 given by the three chemical axes of the third codon
-position --- Keto/Amino, Strong/Weak, and
-Purine/Pyrimidine --- which exhaust the partitions
+position~--- Keto/Amino, Strong/Weak, and
+Purine/Pyrimidine~--- which exhaust the partitions
 of the four nucleotide bases into two pairs and
 correspond to the functional-group, hydrogen-bond,
 and ring-topology dichotomies of nucleobase
@@ -155,8 +155,11 @@ computed datasets supporting it.
 Throughout this work, each of the twenty canonical amino acids is
 represented as a free neutral amino acid molecule (not as a residue in
 a peptide chain), with its molecular formula retrieved from the
-\textsc{PubChem} compound database~\cite{kim2023}. From this formula,
-we compute four integer quantities that characterize the nucleon
+\textsc{PubChem} compound database~\cite{kim2023}. The choice of the
+free molecule allows our group nucleon sums to be compared directly
+with the sums over whole amino acids reported in earlier work
+(Sections~\ref{sec:results-key0} and~\ref{sec:discussion-prior-work}).
+From the molecular formula, we compute four integer quantities that characterize the nucleon
 content of the molecule. Below, $Q(a)$ denotes any of the four
 quantities $T$, $P$, $N$, or $\Delta$ for one molecule of amino
 acid~$a$. The sensitivity of the results to this choice of molecular
@@ -249,12 +252,12 @@ table~1)~\cite{ncbi2024geneticcodes}. The three codons $\mathrm{TAA}$,
 $\mathrm{TAG}$ and $\mathrm{TGA}$ act as stop signals, whereas
 $\mathrm{ATG}$ encodes methionine and serves as the canonical
 translation-initiation signal. For the purposes of the present
-arithmetic analysis, these four codons --- the three stop codons and
-$\mathrm{ATG}$ in its initiator role --- are referred to as
+arithmetic analysis, these four codons~--- the three stop codons and
+$\mathrm{ATG}$ in its initiator role~--- are referred to as
 \emph{service codons}. Among possible initiation codons, $\mathrm{ATG}$
-is predominant. Its RNA equivalent $\mathrm{AUG}$ is the only one of
+is predominant~\cite{hecht2017}. Its RNA equivalent $\mathrm{AUG}$ is the only one of
 them fully complementary to the $\mathrm{CAU}$ anticodon of the
-initiator methionine tRNA. In the present analysis, $\mathrm{ATG}$
+initiator methionine tRNA~\cite{svidritskiy2015}. In the present analysis, $\mathrm{ATG}$
 represents the initiation function; this analytical convention does not
 exclude initiation from other codons.
 
@@ -1005,9 +1008,9 @@ on the proton quantities.
 At the third level, Section~\ref{sec:results-key1-derivation}
 derives Key~1, the unique minimal non-negative integer assignment to
 the service codons with equal stop-codon contributions, determined by
-the joint conditions of nucleon-pool
-balance along the Keto/Amino axis and divisibility of the global pools
-by~$37$; equivalently, this balance augments the
+the joint conditions of proton and neutron balance along the
+Keto/Amino axis and separate divisibility of the total sums $P$ and
+$N$ by~$37$; equivalently, this balance augments the
 $\mathrm{C}/\mathrm{T}$ symmetry imposed by the code with
 $\mathrm{G}/\mathrm{A}$ symmetry in proton and neutron sums grouped by
 the nucleotide in the third position.
@@ -1097,7 +1100,7 @@ differ by one for Purine:
 
 Keto, Strong, Amino, and Weak each contain $30$ codons in the pool, Purine
 contains $28$, and Pyrimidine contains $32$. The same two values of
-$\Delta$, $295$ and $296$, arise in all three partitions --- both for
+$\Delta$, $295$ and $296$, arise in all three partitions~--- both for
 parts of equal size $30/30$ and for the unequal split $28/32$.
 
 At the level of the one-nucleotide groups none of the sums $P$ and $N$ is
@@ -1118,11 +1121,14 @@ can therefore be traced across all three axes.
 Within Octet~I all four one-nucleotide groups have $\Delta = 75$, so
 the difference falls entirely in Octet~II:
 \[
-\Delta_{\mathrm{SE}}(\{\mathrm{G}\} \cap \mathrm{Octet~II}) = 72,
-\qquad
+\begin{aligned}
+\Delta_{\mathrm{SE}}(\{\mathrm{G}\} \cap \mathrm{Octet~II})
+  &= 72, \\
 \Delta_{\mathrm{SE}}(\{\mathrm{A}\} \cap \mathrm{Octet~II}) =
 \Delta(\{\mathrm{C}\} \cap \mathrm{Octet~II}) =
-\Delta(\{\mathrm{T}\} \cap \mathrm{Octet~II}) = 73.
+\Delta(\{\mathrm{T}\} \cap \mathrm{Octet~II})
+  &= 73.
+\end{aligned}
 \]
 In the pool the groups $\{\mathrm{G}\} \cap \mathrm{Octet~II}$ and
 $\{\mathrm{A}\} \cap \mathrm{Octet~II}$ contain six codons each, whereas
@@ -2979,9 +2985,9 @@ including the nucleon sum $7992=8\cdot999$, therefore does not
 amount to
 agreement of the sums of the individual groups.
 
-The same minimal assignment as for the standard code --- $(37,37)$
+The same minimal assignment as for the standard code~--- $(37,37)$
 for
-each stop codon and $(1,0)$ for the initiator $\mathrm{ATG}$ ---
+each stop codon and $(1,0)$ for the initiator $\mathrm{ATG}$~---
 is obtained only
 for tables $1$, $11$ and $28$ under Model~1 and $1$, $11$ under
 Model~2. What is distinguished is the form of the assignment
@@ -3090,7 +3096,7 @@ $6.61$, $6.87$ and $7.87$. For $2$ and $5$ they are below three in
 all three sets; divisibility by these primes is connected,
 respectively, with the parity of the proton counts and with decimal
 roundness, discussed in Sections~\ref{sec:results-proton-parity}
-and~\ref{sec:results-synthesis}.
+and~\ref{sec:criteria}.
 
 The ratio to $1/p$ is a descriptive statistic: the scan specifies no
 null model of genetic codes and yields no $p$-value. If $k$ of the $m$ distinct
@@ -3661,8 +3667,8 @@ and in the additional model methionine is fixed at $\mathrm{ATG}$
 (Section~\ref{sec:discussion-montecarlo}). These models
 do not describe the evolutionary origin of the architecture
 itself. The modulus~$37$ is motivated by prior literature~\cite{shcherbak1993,shcherbak2003,makukov2013,panov2024},
-but the summaries were chosen after inspection of the observed
-structure. Their nominal $p$-values do not estimate the
+but those studies identified it in the standard code itself, and the
+summaries were chosen after inspection of the observed structure. Their nominal $p$-values do not estimate the
 probability of finding an arbitrary arithmetic regularity after
 a search over groups, moduli, and metrics. Dependencies between
 quantities are preserved in every permutation and are accounted
@@ -3728,7 +3734,14 @@ sensitivity to biochemical constraints on the permutations and
 to other group-weighting schemes, with both choices justified a
 priori, and a
 description of the classes of codes with identical arithmetic
-profiles. The search
+profiles. In the model of Freeland and Hurst~\cite{freeland1998}, the
+mean cost of translation errors in the standard code is lower than in
+most random codes with the same partition into synonymous blocks. One
+can test whether the observed proximity to multiples of~$37$ remains
+equally rare under the summaries of
+Section~\ref{sec:discussion-montecarlo} when the comparison is
+restricted to a fixed fraction of random codes with the lowest error
+cost. The search
 for biological mechanisms that could link the observed
 divisibilities and equalities to the functioning or origin of
 the code is left for future research. Such hypotheses should
