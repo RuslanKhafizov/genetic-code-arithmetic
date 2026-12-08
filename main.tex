@@ -3348,7 +3348,8 @@ by $37$.
 In an additional post hoc check (\texttt{S4pos}), zero distances
 were excluded from the \texttt{S4sense} distance set in the
 standard code and in each random code. If all distances are zero,
-the statistic is defined as zero; such trials are not discarded.
+the statistic is defined as zero; such trials are not discarded,
+but none occurred in the runs.
 The mean of the remaining distances is $6.1154$ in the standard
 code and $9.4195$ in random codes: nominal
 $p_{\mathrm{MC}} = 0.001602$, $95\%$ interval
@@ -3420,7 +3421,17 @@ non-negative assignment is derived from the Keto/Amino balance
 and divisibility of the global proton and neutron sums by $37$
 (Section~\ref{sec:results-key1-uniqueness}).
 Divisibilities imposed by the procedure itself therefore also
-arise in random codes. The mean distance is $4.6364$ in the
+arise in random codes.
+In this null model, the three stop codons and the initiator
+$\mathrm{ATG}$ retain their positions. Thus, for every permutation,
+the coefficient in the combined congruence modulo~$37$ is~$4$, as in
+Section~\ref{sec:results-key1-derivation}. Since $4$ and $37$ are
+coprime, a minimal non-negative assignment exists for every
+permutation, and all permutations contribute to \texttt{S4b}.
+Some NCBI tables with a different distribution of service codons
+have no joint solution for $P$ and $N$
+(Section~\ref{sec:discussion-trpile-robustness}).
+The mean distance is $4.6364$ in the
 standard code and $7.7397$ in random codes:
 $p_{\mathrm{MC}} = 0.021106$,
 $95\%$ interval $0.020825$--$0.021389$.
