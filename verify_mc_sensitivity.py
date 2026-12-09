@@ -11,8 +11,22 @@ representative. Before sampling, both tables are checked exactly: one
 seed and one trial count for all rows, Wilson bounds recomputed from the
 tail counts, counts within 0..N_Trials, and repeated fields equal. Optional
 --output and --weights-output save the audit tables.
+
+modulus_scan_sensitivity.csv is checked by a second implementation of the
+scan: the quantities of all 33 groups are recomputed for every code,
+repeated values are merged per code, distances use the balanced residue,
+the primes come from a sieve, and the same rules choose the best modulus.
+Before sampling, the table is checked exactly, including its tail counts at
+37 against mc_sensitivity.csv; a row whose best modulus is 37 must repeat
+the count and value at 37. After sampling, the observed values must agree
+exactly and the best moduli must coincide; the nominal tails at 37 and at
+the reference best modulus must agree within 5 standard errors, and the
+corrected probabilities on a log scale with an error that includes the
+uncertainty of the estimated best tail. --without-scan skips this part,
+which takes about an hour per model; --modulus-output saves its audit table.
 """
 import argparse
+from collections import Counter
 import csv
 from fractions import Fraction
 import itertools
@@ -327,6 +341,207 @@ def compare(result, ref, trials, label, failures):
             "Mean_MC_SE_Difference": mz, "Passed": passed}
 
 
+def scan_families():
+    """Moduli of the three preset families; the primes come from a sieve."""
+    composite = set()
+    for k in range(2, 98):
+        composite.update(range(k * k, 98, k))
+    return {"all_2_200": list(range(2, 201)), "all_2_100": list(range(2, 101)),
+            "prime_2_97": [k for k in range(2, 98) if k not in composite]}
+
+
+def scan_spectrum(p, n, bins, groups):
+    """{modulus: (S2 count, distance sum)} for the moduli 2..200.
+
+    All 132 quantities are recomputed; equal values are merged per code.
+    """
+    bin_p = [sum(p[i] for i in members) for members in bins]
+    bin_n = [sum(n[i] for i in members) for members in bins]
+    everything, headline = Counter(), Counter()
+    for members, is_headline in groups:
+        gp = sum(bin_p[i] for i in members)
+        gn = sum(bin_n[i] for i in members)
+        for quantity in (gp + gn, gp, gn, gp - gn):
+            everything[quantity] += 1
+            if is_headline:
+                headline[quantity] += 1
+    every_items, head_items = list(everything.items()), list(headline.items())
+    result = {}
+    for m in range(2, 201):
+        half = m // 2
+        result[m] = (sum([c for q, c in head_items if q % m == 0]),
+                     sum([c * abs((q + half) % m - half) for q, c in every_items]))
+    return result
+
+
+def simulate_scan(profiles, fixed, bins, groups, model, trials, seed):
+    """Best moduli and corrected probabilities for one model (two passes)."""
+    p0 = [p for p, _ in profiles]
+    n0 = [n for _, n in profiles]
+    observed = scan_spectrum(p0, n0, bins, groups)
+    if observed[37] != (13, 636):
+        raise AssertionError("Unexpected observed scan values at 37")
+    moduli = range(2, 201)
+    frequency = {m: (Counter(), Counter()) for m in moduli}
+    for m in moduli:
+        frequency[m][0][observed[m][0]] += 1
+        frequency[m][1][observed[m][1]] += 1
+    rng = random.Random(seed)
+    step = max(1, trials // 10)
+    for trial in range(1, trials + 1):
+        order = sample_assignment(rng, model, fixed)
+        values = scan_spectrum([p0[i] for i in order], [n0[i] for i in order], bins, groups)
+        for m in moduli:
+            frequency[m][0][values[m][0]] += 1
+            frequency[m][1][values[m][1]] += 1
+        if trial % step == 0 or trial == trials:
+            print(f"Verify {model} scan, pass 1: {trial:,}/{trials:,}", flush=True)
+    # tail[m][k][x]: codes (of M+1) with S2 >= x (k = 0) or distance sum <= x (k = 1).
+    tail = {}
+    for m in moduli:
+        counts = frequency[m][0]
+        upper = list(itertools.accumulate(counts.get(x, 0) for x in range(36, -1, -1)))[::-1]
+        sums = frequency[m][1]
+        lower = list(itertools.accumulate(sums.get(x, 0) for x in range(max(sums) + 1)))
+        tail[m] = (upper, lower)
+
+    def tail_of(m, k, value):
+        table = tail[m][k]
+        if k == 1 and value >= len(table):
+            return table[-1]
+        return table[value]
+
+    families = scan_families()
+    best, threshold = {}, {}
+    for name, members in families.items():
+        for k, statistic in enumerate(("S2", "S4sense")):
+            choice = min(members, key=lambda m: (tail_of(m, k, observed[m][k]), m))
+            best[(name, statistic)] = choice
+            threshold[(name, statistic)] = tail_of(choice, k, observed[choice][k])
+    hits = Counter()
+    rng = random.Random(seed)
+    for trial in range(1, trials + 1):
+        order = sample_assignment(rng, model, fixed)
+        values = scan_spectrum([p0[i] for i in order], [n0[i] for i in order], bins, groups)
+        for name, members in families.items():
+            for k, statistic in enumerate(("S2", "S4sense")):
+                own_best = min(tail_of(m, k, values[m][k]) for m in members)
+                hits[(name, statistic)] += own_best <= threshold[(name, statistic)]
+        if trial % step == 0 or trial == trials:
+            print(f"Verify {model} scan, pass 2: {trial:,}/{trials:,}", flush=True)
+    results = []
+    for name, members in families.items():
+        for k, statistic in enumerate(("S2", "S4sense")):
+            choice = best[(name, statistic)]
+            scale = 1 if k == 0 else Fraction(1, 132)
+            b = hits[(name, statistic)]
+            results.append({
+                "Statistic": statistic, "Moduli": name, "N_Moduli": len(members),
+                "Observed_37": float(observed[37][k] * scale),
+                "Tail_Count_37": tail_of(37, k, observed[37][k]) - 1,
+                "Best_Modulus": choice, "Observed_Best": float(observed[choice][k] * scale),
+                "Best_Tail_Count": threshold[(name, statistic)] - 1,
+                "Tail_Count": b, "P_Corrected": (b + 1) / (trials + 1)})
+    # Tail counts of the standard code at every modulus (the code itself included).
+    standard_tails = {(k, m): tail_of(m, k, observed[m][k]) for m in moduli for k in (0, 1)}
+    return results, observed, standard_tails
+
+
+def check_scan_reference(scan_rows, main_rows):
+    """Exact checks of modulus_scan_sensitivity.csv that need no sampling."""
+    families = scan_families()
+    for field in ("Seed", "N_Trials"):
+        if len({int(r[field]) for r in scan_rows + main_rows}) != 1:
+            raise ValueError("The scan table must share " + field + " with mc_sensitivity.csv")
+    for r in scan_rows:
+        label = "/".join((r["Null_Model"], r["Statistic"], r["Moduli"]))
+        trials = int(r["N_Trials"])
+        counts = [int(r[f]) for f in ("Tail_Count_37", "Best_Tail_Count", "Tail_Count")]
+        if not all(0 <= c <= trials for c in counts):
+            raise ValueError("Counts outside 0..N_Trials: " + label)
+        tail_37, best_tail, hits = counts
+        for field, count in (("P_Nominal_37", tail_37), ("P_Nominal_Best", best_tail),
+                             ("P_Corrected", hits)):
+            if not math.isclose(float(r[field]), (count + 1) / (trials + 1), rel_tol=1e-12):
+                raise ValueError(field + " does not match its count: " + label)
+        low, high = wilson_bounds(hits, trials)
+        if not (math.isclose(float(r["CI_Low"]), low, rel_tol=1e-9, abs_tol=1e-15)
+                and math.isclose(float(r["CI_High"]), high, rel_tol=1e-9, abs_tol=1e-15)):
+            raise ValueError("Wilson interval does not match Tail_Count and N_Trials: " + label)
+        if r["Moduli"] not in families or int(r["N_Moduli"]) != len(families[r["Moduli"]]):
+            raise ValueError("Unknown family or wrong number of moduli: " + label)
+        if int(r["Best_Modulus"]) not in families[r["Moduli"]]:
+            raise ValueError("Best modulus outside its family: " + label)
+        if r["Tail"] != (">=" if r["Statistic"] == "S2" else "<="):
+            raise ValueError("Wrong tail direction: " + label)
+        # 37 belongs to every family, and every code at least as extreme as the
+        # standard code at its best modulus has a best tail no larger than it.
+        if not best_tail <= min(tail_37, hits):
+            raise ValueError("Best tail inconsistent with the tail at 37 or the corrected count: "
+                             + label)
+        # If the best modulus is 37, its counts and values are those at 37.
+        if int(r["Best_Modulus"]) == 37 and (
+                best_tail != tail_37
+                or not math.isclose(float(r["Observed_Best"]), float(r["Observed_37"]),
+                                    rel_tol=0, abs_tol=1e-12)):
+            raise ValueError("Best modulus 37 with counts or values unequal to those at 37: "
+                             + label)
+    main = {(r["Null_Model"], r["Statistic"]): r for r in main_rows}
+    for model in MODELS:
+        for statistic in ("S2", "S4sense"):
+            rows = [r for r in scan_rows if (r["Null_Model"], r["Statistic"]) == (model, statistic)]
+            for field in ("Observed_37", "Tail_Count_37"):
+                if len({r[field] for r in rows}) != 1:
+                    raise ValueError("Unequal " + field + " for " + model + "/" + statistic)
+            if int(rows[0]["Tail_Count_37"]) != int(main[(model, statistic)]["Tail_Count"]):
+                raise ValueError("Tail count at 37 differs from mc_sensitivity.csv: "
+                                 + model + "/" + statistic)
+            if not math.isclose(float(rows[0]["Observed_37"]),
+                                float(main[(model, statistic)]["Observed"]), rel_tol=0, abs_tol=1e-12):
+                raise ValueError("Observed value at 37 differs from mc_sensitivity.csv: "
+                                 + model + "/" + statistic)
+
+
+def compare_scan(result, spectrum, standard_tails, ref, trials, label, failures):
+    """Comparison of one verification row of the scan with its reference row."""
+    k = 0 if result["Statistic"] == "S2" else 1
+    scale = 1 if k == 0 else Fraction(1, 132)
+    if not math.isclose(result["Observed_37"], float(ref["Observed_37"]), rel_tol=0, abs_tol=1e-12):
+        raise AssertionError("Observed value at 37 mismatch: " + label)
+    reference_best = int(ref["Best_Modulus"])
+    at_reference_best = float(spectrum[reference_best][k] * scale)
+    if not math.isclose(at_reference_best, float(ref["Observed_Best"]), rel_tol=0, abs_tol=1e-12):
+        raise AssertionError("Observed value at the reference best modulus mismatch: " + label)
+    same_best = result["Best_Modulus"] == reference_best
+    nref = int(ref["N_Trials"])
+    # Nominal tail at 37: binomial error of both runs.
+    p_ref = (int(ref["Tail_Count_37"]) + 1) / (nref + 1)
+    p_ver = (result["Tail_Count_37"] + 1) / (trials + 1)
+    z_37 = standard_errors_apart(p_ref, p_ver, math.sqrt(p_ref * (1 - p_ref) / nref
+                                                         + p_ver * (1 - p_ver) / trials))
+    # Nominal tail at the reference best modulus, estimated here independently.
+    b_ref = (int(ref["Best_Tail_Count"]) + 1) / (nref + 1)
+    b_ver = standard_tails[(k, reference_best)] / (trials + 1)
+    z_best = standard_errors_apart(b_ref, b_ver, math.sqrt(b_ref * (1 - b_ref) / nref
+                                                           + b_ver * (1 - b_ver) / trials))
+    # Corrected probability on a log scale. Its relative error comes from the
+    # count itself and from the estimated best tail of the standard code,
+    # which sets the threshold: about 1/count + 1/(best tail) for each run.
+    variance = (1 / (int(ref["Tail_Count"]) + 1) + 1 / (int(ref["Best_Tail_Count"]) + 1)
+                + 1 / (result["Tail_Count"] + 1) + 1 / (result["Best_Tail_Count"] + 1))
+    z_corrected = abs(math.log(float(ref["P_Corrected"])) - math.log(result["P_Corrected"])) / math.sqrt(variance)
+    passed = same_best and z_37 <= 5 and z_best <= 5 and z_corrected <= 5
+    if not passed:
+        failures.append(label)
+    print(f"{label}: best {result['Best_Modulus']} (reference {reference_best}), "
+          f"tail at 37 {z_37:.3f} SE, tail at best {z_best:.3f} SE, "
+          f"corrected {z_corrected:.3f} log-SE; passed={passed}", flush=True)
+    return {"Reference_Best_Modulus": reference_best, "Same_Best_Modulus": same_best,
+            "Reference_P_Corrected": float(ref["P_Corrected"]),
+            "Tail_37_SE_Difference": z_37, "Tail_Best_SE_Difference": z_best,
+            "Corrected_Log_SE_Difference": z_corrected, "Passed": passed}
+
+
 def write_table(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -342,21 +557,29 @@ def main():
     parser.add_argument("--reference", type=Path, default=here / "mc_sensitivity.csv")
     parser.add_argument("--weights-reference", type=Path,
                         default=here / "group_weight_sensitivity.csv")
+    parser.add_argument("--modulus-reference", type=Path,
+                        default=here / "modulus_scan_sensitivity.csv")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--weights-output", type=Path)
+    parser.add_argument("--modulus-output", type=Path)
+    parser.add_argument("--without-scan", action="store_true",
+                        help="skip the check of modulus_scan_sensitivity.csv")
     parser.add_argument("--trials", type=int, default=1_000_000)
     parser.add_argument("--seed", type=int, default=12345)
     args = parser.parse_args()
     if args.trials < 2:
         parser.error("--trials must be at least 2")
-    # Reports must not replace each other or either reference table.
-    reports = [os.path.normcase(str(p.resolve())) for p in (args.output, args.weights_output)
-               if p is not None]
-    references = {os.path.normcase(str(p.resolve())) for p in (args.reference, args.weights_reference)}
+    if args.without_scan and args.modulus_output is not None:
+        parser.error("--modulus-output needs the scan check; drop --without-scan")
+    # Reports must not replace each other or any reference table.
+    reports = [os.path.normcase(str(p.resolve()))
+               for p in (args.output, args.weights_output, args.modulus_output) if p is not None]
+    references = {os.path.normcase(str(p.resolve()))
+                  for p in (args.reference, args.weights_reference, args.modulus_reference)}
     if len(set(reports)) != len(reports):
-        parser.error("--output and --weights-output must name different files")
+        parser.error("--output, --weights-output and --modulus-output must name different files")
     if set(reports) & references:
-        parser.error("a report path must differ from both reference tables")
+        parser.error("a report path must differ from every reference table")
     reference_rows = read_rows(args.reference)
     reference = {(r["Null_Model"], r["Statistic"]): r for r in reference_rows}
     expected = set(itertools.product(MODELS, STATS))
@@ -368,18 +591,28 @@ def main():
     weight_expected = {(model,) + row for model in MODELS for row in WEIGHT_ROWS}
     if len(weight_reference_rows) != len(weight_expected) or set(weight_reference) != weight_expected:
         raise ValueError("Weights reference must contain all fourteen model/statistic/rule rows")
-    all_reference_rows = reference_rows + weight_reference_rows
+    scan_reference_rows, scan_reference = [], {}
+    if not args.without_scan:
+        scan_reference_rows = read_rows(args.modulus_reference)
+        scan_reference = {(r["Null_Model"], r["Statistic"], r["Moduli"]): r
+                          for r in scan_reference_rows}
+        scan_expected = set(itertools.product(MODELS, ("S2", "S4sense"), scan_families()))
+        if len(scan_reference_rows) != len(scan_expected) or set(scan_reference) != scan_expected:
+            raise ValueError("Modulus reference must contain all twelve model/statistic/family rows")
+    all_reference_rows = reference_rows + weight_reference_rows + scan_reference_rows
     if any(int(r["N_Trials"]) < 2 for r in all_reference_rows):
         raise ValueError("Invalid reference trial count")
     if any(int(r["Seed"]) == args.seed for r in all_reference_rows):
         parser.error("Use a verification seed different from the reference seed")
     check_reference_consistency(reference_rows, weight_reference_rows)
+    if not args.without_scan:
+        check_scan_reference(scan_reference_rows, reference_rows)
     _, profiles, fixed, bins, groups = build_problem(args.data_dir)
     selections = weight_selections(bins, groups)
     standard_p = [p for p, _ in profiles]
     standard_n = [n for _, n in profiles]
     observed_positive = evaluate(group_distances(standard_p, standard_n, bins, groups), groups)[2]
-    output, weight_output, failures = [], [], []
+    output, weight_output, scan_output, failures = [], [], [], []
     for model in MODELS:
         results, weight_results = simulate(profiles, fixed, bins, groups, selections,
                                            model, args.trials, args.seed)
@@ -401,10 +634,22 @@ def main():
             check = compare(result, ref, args.trials, label, failures)
             weight_output.append({"Null_Model": model, **result, "N_Trials": args.trials,
                                   "Seed": args.seed, **check})
+        if not args.without_scan:
+            scan_results, spectrum, standard_tails = simulate_scan(profiles, fixed, bins, groups,
+                                                                   model, args.trials, args.seed)
+            for result in scan_results:
+                key = (model, result["Statistic"], result["Moduli"])
+                label = "/".join(key)
+                check = compare_scan(result, spectrum, standard_tails, scan_reference[key],
+                                     args.trials, label, failures)
+                scan_output.append({"Null_Model": model, **result, "N_Trials": args.trials,
+                                    "Seed": args.seed, **check})
     if args.output:
         write_table(args.output, output)
     if args.weights_output:
         write_table(args.weights_output, weight_output)
+    if args.modulus_output:
+        write_table(args.modulus_output, scan_output)
     if failures:
         raise AssertionError("Independent checks failed: " + ", ".join(failures))
     print("Independent sensitivity verification passed.")

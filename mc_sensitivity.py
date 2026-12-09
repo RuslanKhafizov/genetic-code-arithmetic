@@ -14,9 +14,24 @@ proportional composition (the halves and quarters of Octet I; Pyrimidine
 and {C}) leave 15 classes, each represented once by its largest and once
 by its smallest group.
 
-An ordinary run writes both tables next to the script. If --output or
---weights-output is given, only the tables named on the command line are
-written, so a short trial run cannot overwrite the published tables.
+modulus_scan_sensitivity.csv corrects S2 and S4sense for the choice of
+the modulus. 37 is replaced by every modulus m of a preset family (all of
+2..200, all of 2..100, the primes up to 97). For each m the standard code
+and the M random codes, one per trial, form one sample of M+1 codes, and
+a code's tail at m is the share of codes at least as extreme. A code's
+best modulus is the one with the smallest tail; the corrected probability
+is (b+1)/(M+1), where b random codes have a best tail no larger than that
+of the standard code. CI_Low and CI_High are the Wilson interval for b/M
+and only approximate here: the threshold comes from the same sample, and
+its uncertainty is not included. The independent check with another seed
+is the test of precision. The scan reads the same random codes twice and
+takes about an hour per model.
+
+An ordinary run writes all three tables next to the script. If --output,
+--weights-output or --modulus-output is given, only the tables named on
+the command line are computed and written. A run with its own --data-dir,
+--trials or --seed must name its tables; give a trial run its own file
+names.
 """
 import argparse
 from collections import Counter
@@ -60,6 +75,16 @@ EXPECTED_SELECTIONS = {
     ("S4", "proportional_once", "largest"): (10, 322, 50),
     ("S4", "proportional_once", "smallest"): (10, 339, 50),
 }
+SCAN_MODULI = tuple(range(2, 201))
+SCAN_FAMILIES = (
+    ("all_2_200", SCAN_MODULI),
+    ("all_2_100", tuple(range(2, 101))),
+    ("prime_2_97", tuple(m for m in range(2, 98) if all(m % d for d in range(2, m)))),
+)
+SCAN_FIELDS = ("Null_Model", "Statistic", "Moduli", "N_Moduli", "Tail", "Observed_37",
+               "Tail_Count_37", "P_Nominal_37", "Best_Modulus", "Observed_Best",
+               "Best_Tail_Count", "P_Nominal_Best", "Tail_Count", "P_Corrected",
+               "CI_Low", "CI_High", "N_Trials", "Seed")
 
 
 def read_csv(path):
@@ -298,6 +323,128 @@ def run_model(profiles, fixed_index, compiled, selections, model, trials, seed):
     return rows, weight_rows
 
 
+def scan_layout(compiled):
+    """Distinct rows for the modulus scan, headline rows first, with the
+    distance weights of their 4 quantities and the S2 weights of the leading
+    headline quantities."""
+    ordered = sorted(compiled, key=lambda item: item[2] == 0)
+    weights, headline_weights = [], []
+    for _, multiplicity, headline_multiplicity in ordered:
+        weights.extend([multiplicity] * 4)
+        if headline_multiplicity:
+            headline_weights.extend([headline_multiplicity] * 4)
+    return ordered, weights, headline_weights
+
+
+def scan_scores(protons, neutrons, layout):
+    """S2(m) and the integer distance sum D(m) for every modulus in SCAN_MODULI."""
+    ordered, weights, headline_weights = layout
+    values = []
+    for row, _, _ in ordered:
+        p = sum(weight * protons[i] for i, weight in row)
+        n = sum(weight * neutrons[i] for i, weight in row)
+        values.extend((p, n, p + n, p - n))
+    head = len(headline_weights)
+    counts, sums = [], []
+    for m in SCAN_MODULI:
+        residues = [value % m for value in values]
+        counts.append(sum([w for r, w in zip(residues[:head], headline_weights) if r == 0]))
+        sums.append(sum([w * (r if r + r <= m else m - r) for r, w in zip(residues, weights)]))
+    return counts, sums
+
+
+def run_modulus_scan(profiles, fixed_index, compiled, model, trials, seed):
+    """Rows of modulus_scan_sensitivity.csv for one null model.
+
+    Pass 1 builds, for every modulus, the distribution of S2(m) and D(m)
+    over the standard code and the random codes. Pass 2 draws the same
+    random codes again and compares each code's best tail in every family
+    with the best tail of the standard code.
+    """
+    layout = scan_layout(compiled)
+    original_p = [p for p, _ in profiles]
+    original_n = [n for _, n in profiles]
+    observed_counts, observed_sums = scan_scores(original_p, original_n, layout)
+    j37 = SCAN_MODULI.index(37)
+    if (observed_counts[j37], observed_sums[j37]) != (13, 636):
+        raise AssertionError("Unexpected reference scan scores at the modulus 37")
+    count_hist = [[0] * 37 for _ in SCAN_MODULI]
+    sum_hist = [[0] * (66 * m + 1) for m in SCAN_MODULI]
+    for hist, value in zip(count_hist, observed_counts):
+        hist[value] += 1
+    for hist, value in zip(sum_hist, observed_sums):
+        hist[value] += 1
+    step = max(1, trials // 10)
+    rng = random.Random(seed)
+    for trial in range(1, trials + 1):
+        order = permutation(rng, model, fixed_index)
+        counts, sums = scan_scores([original_p[i] for i in order],
+                                   [original_n[i] for i in order], layout)
+        for hist, value in zip(count_hist, counts):
+            hist[value] += 1
+        for hist, value in zip(sum_hist, sums):
+            hist[value] += 1
+        if trial % step == 0 or trial == trials:
+            print(f"{model} modulus scan, pass 1: {trial:,}/{trials:,}", flush=True)
+    # Tail counts among the M+1 codes: S2(m) >= c, or D(m) <= d.
+    count_tail = []
+    for hist in count_hist:
+        tail, running = [0] * 37, 0
+        for c in range(36, -1, -1):
+            running += hist[c]
+            tail[c] = running
+        count_tail.append(tail)
+    sum_tail = []
+    for hist in sum_hist:
+        tail, running = [], 0
+        for frequency in hist:
+            running += frequency
+            tail.append(running)
+        sum_tail.append(tail)
+    observed_tails = {"S2": [t[v] for t, v in zip(count_tail, observed_counts)],
+                      "S4sense": [t[v] for t, v in zip(sum_tail, observed_sums)]}
+    families = [(name, [SCAN_MODULI.index(m) for m in moduli]) for name, moduli in SCAN_FAMILIES]
+    best, hits = {}, {}
+    for name, indices in families:
+        for statistic in ("S2", "S4sense"):
+            tails = observed_tails[statistic]
+            best[(name, statistic)] = min(indices, key=lambda j: (tails[j], SCAN_MODULI[j]))
+            hits[(name, statistic)] = 0
+    rng = random.Random(seed)
+    for trial in range(1, trials + 1):
+        order = permutation(rng, model, fixed_index)
+        counts, sums = scan_scores([original_p[i] for i in order],
+                                   [original_n[i] for i in order], layout)
+        tails = {"S2": [t[v] for t, v in zip(count_tail, counts)],
+                 "S4sense": [t[v] for t, v in zip(sum_tail, sums)]}
+        for name, indices in families:
+            for statistic in ("S2", "S4sense"):
+                own = tails[statistic]
+                threshold = observed_tails[statistic][best[(name, statistic)]]
+                if min([own[j] for j in indices]) <= threshold:
+                    hits[(name, statistic)] += 1
+        if trial % step == 0 or trial == trials:
+            print(f"{model} modulus scan, pass 2: {trial:,}/{trials:,}", flush=True)
+    rows = []
+    for name, indices in families:
+        for statistic in ("S2", "S4sense"):
+            j = best[(name, statistic)]
+            tails = observed_tails[statistic]
+            if statistic == "S2":
+                observed_37, observed_best = observed_counts[j37], observed_counts[j]
+            else:
+                observed_37, observed_best = observed_sums[j37] / 132, observed_sums[j] / 132
+            b = hits[(name, statistic)]
+            # Approximate: the threshold is estimated from the same codes.
+            lower, upper = wilson_interval(b, trials)
+            rows.append(dict(zip(SCAN_FIELDS, (
+                model, statistic, name, len(indices), ">=" if statistic == "S2" else "<=",
+                observed_37, tails[j37] - 1, tails[j37] / (trials + 1), SCAN_MODULI[j],
+                observed_best, tails[j] - 1, tails[j] / (trials + 1), b, (b + 1) / (trials + 1),
+                lower, upper, trials, seed))))
+    return rows
+
+
 def write_table(path, fields, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -315,44 +462,71 @@ def main():
                         help="path for the mc_sensitivity.csv table")
     parser.add_argument("--weights-output", type=Path,
                         help="path for the group_weight_sensitivity.csv table")
+    parser.add_argument("--modulus-output", type=Path,
+                        help="path for the modulus_scan_sensitivity.csv table")
     parser.add_argument("--trials", type=int, default=1_000_000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     if args.trials < 2:
         parser.error("--trials must be at least 2")
-    if args.output is None and args.weights_output is None:
+    named = [p for p in (args.output, args.weights_output, args.modulus_output) if p is not None]
+    # Only the full default run may write the published tables next to the script.
+    unusual = (args.trials != parser.get_default("trials")
+               or args.seed != parser.get_default("seed")
+               or os.path.normcase(str(args.data_dir.resolve())) != os.path.normcase(str(here)))
+    if not named and unusual:
+        parser.error("a run with its own --data-dir, --trials or --seed must name its tables "
+                     "with --output, --weights-output or --modulus-output")
+    if not named:
         args.output = here / "mc_sensitivity.csv"
         args.weights_output = here / "group_weight_sensitivity.csv"
-    elif (args.output is not None and args.weights_output is not None
-          and os.path.normcase(str(args.output.resolve()))
-          == os.path.normcase(str(args.weights_output.resolve()))):
-        parser.error("--output and --weights-output must name different files")
+        args.modulus_output = here / "modulus_scan_sensitivity.csv"
+    elif len({os.path.normcase(str(p.resolve())) for p in named}) != len(named):
+        parser.error("--output, --weights-output and --modulus-output must name different files")
     _, profiles, fixed_index, compiled, selections = load_problem(args.data_dir)
-    rows, weight_rows = [], []
+    rows, weight_rows, scan_rows = [], [], []
     for model in MODELS:
-        model_rows, model_weight_rows = run_model(profiles, fixed_index, compiled, selections,
-                                                  model, args.trials, args.seed)
-        rows.extend(model_rows)
-        weight_rows.extend(model_weight_rows)
+        if args.output is not None or args.weights_output is not None:
+            model_rows, model_weight_rows = run_model(profiles, fixed_index, compiled, selections,
+                                                      model, args.trials, args.seed)
+            rows.extend(model_rows)
+            weight_rows.extend(model_weight_rows)
+        if args.modulus_output is not None:
+            scan_rows.extend(run_modulus_scan(profiles, fixed_index, compiled, model,
+                                              args.trials, args.seed))
     if args.output is not None:
         write_table(args.output, FIELDS, rows)
     if args.weights_output is not None:
         write_table(args.weights_output, WEIGHT_FIELDS, weight_rows)
-    print("Model                 Statistic  Observed    Null mean    Tail       P_MC")
-    for row in rows:
-        print(f"{row['Null_Model']:21s} {row['Statistic']:9s} {row['Observed']:10.6f} "
-              f"{row['Null_Mean']:11.6f} {row['Tail_Count']:8d} {row['P_MC']:12.6g}")
+    if args.modulus_output is not None:
+        write_table(args.modulus_output, SCAN_FIELDS, scan_rows)
+    if rows:
+        print("Model                 Statistic  Observed    Null mean    Tail       P_MC")
+        for row in rows:
+            print(f"{row['Null_Model']:21s} {row['Statistic']:9s} {row['Observed']:10.6f} "
+                  f"{row['Null_Mean']:11.6f} {row['Tail_Count']:8d} {row['P_MC']:12.6g}")
     if args.output is not None:
         print(f"Wrote {args.output}")
-    print("Repeated groups counted once")
-    print("Model                 Statistic  Rule               Representative  Groups"
-          "  Observed    Null mean    Tail       P_MC")
-    for row in weight_rows:
-        print(f"{row['Null_Model']:21s} {row['Statistic']:9s} {row['Group_Rule']:18s} "
-              f"{row['Representative']:15s} {row['N_Groups']:6d} {row['Observed']:10.6f} "
-              f"{row['Null_Mean']:11.6f} {row['Tail_Count']:8d} {row['P_MC']:12.6g}")
+    if weight_rows:
+        print("Repeated groups counted once")
+        print("Model                 Statistic  Rule               Representative  Groups"
+              "  Observed    Null mean    Tail       P_MC")
+        for row in weight_rows:
+            print(f"{row['Null_Model']:21s} {row['Statistic']:9s} {row['Group_Rule']:18s} "
+                  f"{row['Representative']:15s} {row['N_Groups']:6d} {row['Observed']:10.6f} "
+                  f"{row['Null_Mean']:11.6f} {row['Tail_Count']:8d} {row['P_MC']:12.6g}")
     if args.weights_output is not None:
         print(f"Wrote {args.weights_output}")
+    if scan_rows:
+        print("Correction for the choice of modulus")
+        print("Model                 Statistic  Moduli      Best  Observed     P_nominal"
+              "    Tail   P_corrected")
+        for row in scan_rows:
+            print(f"{row['Null_Model']:21s} {row['Statistic']:9s} {row['Moduli']:11s} "
+                  f"{row['Best_Modulus']:4d} {row['Observed_Best']:10.6f} "
+                  f"{row['P_Nominal_Best']:11.6g} {row['Tail_Count']:7d} {row['P_Corrected']:12.6g}")
+    if args.modulus_output is not None:
+        print(f"Wrote {args.modulus_output}")
 
 
 if __name__ == "__main__":

@@ -510,9 +510,11 @@ though seeded for reproducibility. See its dedicated section below.
   Monte Carlo error, as a guard against coding error.
 
 
-- `mc_sensitivity.py`, `mc_sensitivity.csv` and `group_weight_sensitivity.csv`
-  — additional checks of positive distances, of the model with methionine
-  fixed, and of the summaries with repeated groups counted once.
+- `mc_sensitivity.py`, `mc_sensitivity.csv`, `group_weight_sensitivity.csv`
+  and `modulus_scan_sensitivity.csv` — additional checks of positive
+  distances, of the model with methionine fixed, of the summaries with
+  repeated groups counted once, and the correction for the choice of
+  modulus.
 - `verify_mc_sensitivity.py` — an independent check of this supplement.
 - `equal_size_permutations.py` and `equal_size_permutations.csv` — an
   exact check of the model in which methionine is fixed at ATG and the
@@ -559,7 +561,8 @@ All CSV files in this repository follow the same conventions:
   all numeric fields are unquoted (equivalent to Python's
   `csv.QUOTE_NONNUMERIC`). The exceptions are
   `mc_significance.csv`, `mc_sensitivity.csv`,
-  `group_weight_sensitivity.csv` and `equal_size_permutations.csv`.
+  `group_weight_sensitivity.csv`, `modulus_scan_sensitivity.csv` and
+  `equal_size_permutations.csv`.
   They use minimal quoting
   (`csv.QUOTE_MINIMAL`): only fields containing a comma, a quote or a
   line break are quoted, and the current versions of these tables have
@@ -973,12 +976,16 @@ python3 verify_mc_sensitivity.py
 The main supplementary run uses 1,000,000 trials per model and seed 0.
 Each model has a separate generator initialised with that seed.
 The script reads `amino_acids_nucleons.csv`, `genetic_code_codons.csv` and
-`codon_groups.csv` and writes `mc_sensitivity.csv` and
-`group_weight_sensitivity.csv`. The options `--data-dir`, `--output`,
-`--weights-output`, `--trials` and `--seed` specify the input/output locations and
-run parameters. If `--output` or `--weights-output` is given, only the
-tables named there are written, so a short trial run cannot overwrite the
-published tables; one path for both tables is refused before the run.
+`codon_groups.csv` and writes `mc_sensitivity.csv`,
+`group_weight_sensitivity.csv` and `modulus_scan_sensitivity.csv`. The
+options `--data-dir`, `--output`, `--weights-output`, `--modulus-output`,
+`--trials` and `--seed` specify the input/output locations and run
+parameters. If any of the three tables is named, only the tables named
+there are computed and written. A run with its own `--data-dir`,
+`--trials` or `--seed` must name its tables or is refused before the run;
+give a trial run its own file names. One path for two tables is refused
+as well. The first two tables take a few minutes; the modulus scan reads
+the random codes twice and takes about an hour per model.
 
 The independent `verify_mc_sensitivity.py` uses seed 12345 and 1,000,000
 trials per model. It rebuilds groups from codon rules, does not read
@@ -989,12 +996,17 @@ zero variance requires exact agreement. Before sampling, it checks the
 tables themselves exactly: one seed and one trial count in all rows,
 Wilson bounds recomputed from the tail counts, admissible counter values
 and equal repeated fields. It derives the classes of repeated groups
-itself from the number of codons of each amino acid in a group. All six rows of `mc_sensitivity.csv` and all fourteen rows of
-`group_weight_sensitivity.csv` passed verification. The `--reference` and
-`--weights-reference` options select the CSVs to check; the optional
-`--output` and `--weights-output` arguments save detailed verification
-tables. A report path may not coincide with the other report or with a
-table being checked; such a run is refused before sampling.
+itself from the number of codons of each amino acid in a group. It checks
+the modulus scan with a separate implementation (section "Correction for
+the choice of modulus" below); `--without-scan` skips this part, which
+takes about an hour per model. All six rows of `mc_sensitivity.csv`, all
+fourteen rows of `group_weight_sensitivity.csv` and all twelve rows of
+`modulus_scan_sensitivity.csv` passed verification. The `--reference`,
+`--weights-reference` and `--modulus-reference` options select the CSVs
+to check; the optional `--output`, `--weights-output` and
+`--modulus-output` arguments save detailed verification tables. A report
+path may not coincide with another report or with a table being checked;
+such a run is refused before sampling.
 
 ### Results
 
@@ -1079,6 +1091,89 @@ S4sense and S4pos in either direction, depending on the rule and the
 representative. The deviation from random codes persists in every row.
 All p-values are nominal; no multiplicity correction was applied. Results
 refer to these two rules; other weighting schemes were not examined.
+
+### Correction for the choice of modulus
+
+The modulus 37 comes from earlier studies that noticed it in the standard
+code itself, so the nominal p-values above do not account for its choice.
+`mc_sensitivity.py` corrects S2 and S4sense for it: 37 is replaced by
+every modulus m of a preset family, and every code, standard or random, is
+credited with its best modulus.
+
+- Families of moduli: `all_2_200` — all integers from 2 to 200;
+  `all_2_100` — from 2 to 100; `prime_2_97` — the primes up to 97, as in
+  the prime scan of `controls.py`.
+- S2(m) is the number of the 36 quantities of the nine large pool groups
+  divisible by m; S4sense(m) is the mean distance of the 132 quantities of
+  the 33 pool groups to the nearest multiple of m. The groups and
+  quantities are those used with 37.
+- For each m, the standard code and the M = 1,000,000 random codes form
+  one sample of M+1 codes. A code's tail at m is the share of codes in the
+  sample that are at least as extreme. A code's best modulus has the
+  smallest tail; ties go to the smaller modulus.
+- The corrected probability is (b+1)/(M+1), where b random codes have a
+  best tail in the family no larger than the best tail of the standard
+  code.
+- The script reads the same random codes twice: the first pass builds the
+  distributions for all moduli, the second compares the best tails.
+
+The protocol was written before the full run; the table contains all 12
+rows. The last column is the corrected probability of the independent run
+of `verify_mc_sensitivity.py` with another seed.
+
+| Model | Statistic | Moduli | Best modulus | Value there | p there | p at 37 | Hits | Corrected p | Independent run |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| relabel20 | S2 | all_2_200 | 37 | 13 | 0.000040 | 0.000040 | 3073 | 0.0031 | 0.0027 |
+| relabel20 | S4sense | all_2_200 | 25 | 2.8939 | 0.000017 | 0.000274 | 2919 | 0.0029 | 0.0031 |
+| relabel20 | S2 | all_2_100 | 37 | 13 | 0.000040 | 0.000040 | 1707 | 0.0017 | 0.0015 |
+| relabel20 | S4sense | all_2_100 | 25 | 2.8939 | 0.000017 | 0.000274 | 1547 | 0.0015 | 0.0016 |
+| relabel20 | S2 | prime_2_97 | 37 | 13 | 0.000040 | 0.000040 | 500 | 0.00050 | 0.00043 |
+| relabel20 | S4sense | prime_2_97 | 37 | 4.8182 | 0.000274 | 0.000274 | 6273 | 0.0063 | 0.0064 |
+| fixed_atg_met19 | S2 | all_2_200 | 37 | 13 | 0.000026 | 0.000026 | 2115 | 0.0021 | 0.0023 |
+| fixed_atg_met19 | S4sense | all_2_200 | 25 | 2.8939 | 0.000017 | 0.000268 | 2940 | 0.0029 | 0.0030 |
+| fixed_atg_met19 | S2 | all_2_100 | 37 | 13 | 0.000026 | 0.000026 | 1148 | 0.0011 | 0.0013 |
+| fixed_atg_met19 | S4sense | all_2_100 | 25 | 2.8939 | 0.000017 | 0.000268 | 1574 | 0.0016 | 0.0016 |
+| fixed_atg_met19 | S2 | prime_2_97 | 37 | 13 | 0.000026 | 0.000026 | 345 | 0.00035 | 0.00042 |
+| fixed_atg_met19 | S4sense | prime_2_97 | 37 | 4.8182 | 0.000268 | 0.000268 | 6196 | 0.0062 | 0.0057 |
+
+For the divisibility count (S2), the best modulus of the standard code is
+37 in every family. For the mean distance (S4sense), the best modulus in
+`all_2_200` and `all_2_100` is 25: all four quantities of the eleven
+groups of the Octet I hierarchy are multiples of 25. The corrected
+probability of these rows refers to the best search result at 25, not to
+37.
+
+Over the moduli from 2 to 200 the corrected probabilities are about 0.3%
+in both models: about three random codes in a thousand find a modulus at
+which they are at least as unusual as the standard code at its best. For
+S2 the corrected probability grows as the family widens: from 0.03–0.05%
+on the primes up to 97 to 0.11–0.17% on the moduli from 2 to 100 and
+0.21–0.31% on the moduli from 2 to 200. For S4sense the best modulus is
+37 on the primes (about 0.6%), but 25 once composite moduli are included,
+and the threshold of the comparison changes: about 0.16% on the moduli
+from 2 to 100 and 0.29% on the moduli from 2 to 200.
+
+The Wilson interval in the CSV is only approximate: the threshold, the
+best tail of the standard code, is estimated from the same sample, and
+its uncertainty is not included. Precision is measured by the independent
+run: its corrected probabilities differ from the main ones by at most 22%,
+and the best moduli coincide. The correction covers only the choice of
+modulus within a family; the choice of the grouping system, the pool, the
+molecular representation and the statistics themselves is not included.
+
+The independent check recomputes the 132 quantities of every code from
+codon rules, merges equal values, computes distances through the balanced
+residue and the primes with a sieve; its seed is 12345. Before sampling it
+checks the table exactly: seed and trial count shared with
+`mc_sensitivity.csv`, probabilities (count+1)/(M+1), the Wilson interval,
+the best modulus belonging to its family, the count and value at 37
+equal to those in `mc_sensitivity.csv`, and, when the best modulus is 37,
+its count and value equal to those at 37. After sampling, the values at
+37 and at the best modulus must agree exactly and the best moduli must
+coincide; the tails at 37 and at the best modulus must agree within five
+standard errors, and the corrected probabilities within five errors on a
+log scale, where the error includes both the count itself and the
+uncertainty of the threshold.
 
 ## Exact check `equal_size_permutations.py`
 
@@ -1189,6 +1284,7 @@ The per-file descriptions below document every column and computation rule.
 - [mc_significance.csv](#mc_significancecsv)
 - [mc_sensitivity.csv](#mc_sensitivitycsv)
 - [group_weight_sensitivity.csv](#group_weight_sensitivitycsv)
+- [modulus_scan_sensitivity.csv](#modulus_scan_sensitivitycsv)
 - [equal_size_permutations.csv](#equal_size_permutationscsv)
 
 ### amino_acids_nucleons.csv
@@ -2619,6 +2715,33 @@ the deterministic pipeline.
 - `N_Trials`, `Seed` — the number of trials and the random seed.
 - `Observed_Positive_Count` — the number of positive distances among the standard code's `N_Values` quantities.
 - `All_Zero_Trials` — the number of random codes with all `N_Values` distances zero.
+
+### modulus_scan_sensitivity.csv
+
+Output of `mc_sensitivity.py`: twelve rows — two models × two statistics
+× three families of moduli. The correction of S2 and S4sense for the
+choice of modulus; a supplementary post hoc analysis, separate from
+`mc_significance.csv` and the deterministic pipeline. The method is
+described in the section "Correction for the choice of modulus".
+
+#### Columns
+
+- `Null_Model` — `relabel20` or `fixed_atg_met19`.
+- `Statistic` — `S2` or `S4sense`.
+- `Moduli` — the family of moduli: `all_2_200`, `all_2_100` or `prime_2_97`.
+- `N_Moduli` — the number of moduli in the family: 199, 99 or 25.
+- `Tail` — `>=` for S2, `<=` for S4sense.
+- `Observed_37` — the standard code's value at the modulus 37.
+- `Tail_Count_37` — the number of random codes at least as extreme at 37; equal to `Tail_Count` of the same model and statistic in `mc_sensitivity.csv`.
+- `P_Nominal_37` — `(Tail_Count_37+1)/(N_Trials+1)`.
+- `Best_Modulus` — the standard code's best modulus in the family: the smallest tail, ties to the smaller modulus.
+- `Observed_Best` — the standard code's value at the best modulus.
+- `Best_Tail_Count` — the number of random codes at least as extreme at the best modulus.
+- `P_Nominal_Best` — `(Best_Tail_Count+1)/(N_Trials+1)`.
+- `Tail_Count` — the number b of random codes whose best tail in the family is no larger than the best tail of the standard code.
+- `P_Corrected` — `(Tail_Count+1)/(N_Trials+1)`, the corrected probability.
+- `CI_Low`, `CI_High` — the 95% Wilson interval for `Tail_Count/N_Trials`; approximate, since the threshold is estimated from the same sample.
+- `N_Trials`, `Seed` — the number of trials and the random seed; the same as in `mc_sensitivity.csv`.
 
 ### equal_size_permutations.csv
 

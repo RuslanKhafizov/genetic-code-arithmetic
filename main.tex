@@ -767,7 +767,7 @@ statistical calculation is performed by \texttt{mc\_significance.py},
 and the additional checks by \texttt{mc\_sensitivity.py}. They write
 \texttt{mc\_significance.csv} and \texttt{mc\_sensitivity.csv},
 respectively; the second script also writes
-\texttt{group\_weight\_sensitivity.csv}. The results are independently verified by
+\texttt{group\_weight\_sensitivity.csv} and \texttt{modulus\_scan\_sensitivity.csv}. The results are independently verified by
 \texttt{verify\_mc.py} and \texttt{verify\_mc\_sensitivity.py}.
 By default, all data paths are resolved relative to the directory
 of the corresponding script.
@@ -973,8 +973,9 @@ Section~\ref{sec:discussion-controls}.
 \paragraph{Data and code availability.}
 The accompanying repository contains the manuscript sources, five
 input datasets, 18 core computed datasets, four control datasets, the
-three Monte Carlo summary tables \texttt{mc\_significance.csv},
-\texttt{mc\_sensitivity.csv} and \texttt{group\_weight\_sensitivity.csv},
+four Monte Carlo summary tables \texttt{mc\_significance.csv},
+\texttt{mc\_sensitivity.csv}, \texttt{group\_weight\_sensitivity.csv} and
+\texttt{modulus\_scan\_sensitivity.csv},
 the exact-check table
 \texttt{equal\_size\_permutations.csv}, eight Python scripts and the interactive
 visualizer. Complete run commands and
@@ -3099,7 +3100,9 @@ roundness, discussed in Sections~\ref{sec:results-proton-parity}
 and~\ref{sec:criteria}.
 
 The ratio to $1/p$ is a descriptive statistic: the scan specifies no
-null model of genetic codes and yields no $p$-value. If $k$ of the $m$ distinct
+null model of genetic codes and yields no $p$-value; a comparison with
+random codes over a scan of moduli is given in
+Section~\ref{sec:discussion-montecarlo}. If $k$ of the $m$ distinct
 values are divisible by $p$, the ratio equals $pk/m$: it does
 not exceed $p$ and changes in steps of $p/m$. The range and
 the step of the statistic therefore depend on the size of the
@@ -3394,12 +3397,37 @@ $0.000414$ and $0.001775$ when the smallest is taken. With
 methionine fixed, the estimates are of the same order. Atypicality
 thus persists when repeated groups are counted once.
 
+Because the modulus~$37$ is fixed in advance, the probabilities above
+do not account for its choice. In an additional post hoc check the
+modulus was not fixed: in \texttt{S2} and \texttt{S4sense}, $37$ was
+replaced by every modulus from~$2$ to~$200$, and every code, standard
+or random, was credited with its best modulus, the one with the
+smallest tail probability. The corrected value is
+$p_{\mathrm{MC}}=(b+1)/(M+1)$, where $b$ is the number of random codes
+whose smallest tail probability over the family of moduli is no larger
+than that of the standard code. For the divisibility count, the best
+modulus of the standard code remains~$37$, with a corrected
+$p_{\mathrm{MC}}=0.0031$. For the mean distance, the best modulus is
+$25$: all four quantities of the eleven groups of the Octet~I
+hierarchy are multiples of~$25$ (Section~\ref{sec:discussion-controls});
+the corrected $p_{\mathrm{MC}}$ of this result is $0.0029$. An
+independent run with another seed gives $0.0027$ and $0.0031$. Over the
+moduli from~$2$ to~$100$ the corrected values are $0.0017$ and $0.0015$,
+and over the primes up to~$97$ they are $0.0005$ and $0.0063$; with
+methionine fixed, the estimates are of the same order. The correction
+accounts only for the choice of modulus, not for the choice of the
+grouping system, the pool, the molecular representation, or the
+summaries themselves.
+
 The additional calculations use $10^{6}$ trials per model
 in \texttt{mc\_sensitivity.py} (\texttt{seed=0}); full estimates
-and intervals are provided in \texttt{mc\_sensitivity.csv}
-and \texttt{group\_weight\_sensitivity.csv}.
+and intervals are provided in \texttt{mc\_sensitivity.csv},
+\texttt{group\_weight\_sensitivity.csv} and
+\texttt{modulus\_scan\_sensitivity.csv}; the intervals in the last table
+are approximate, because the threshold of the scan is estimated from the
+same sample.
 The independent implementation \texttt{verify\_mc\_sensitivity.py}
-(\texttt{seed=12345}) reproduces the observed values exactly
+(\texttt{seed=12345}) reproduces the observed values and the best moduli exactly
 and the means and tail probabilities within the expected
 Monte Carlo error.
 
@@ -3479,7 +3507,9 @@ distance are linked: exact divisibilities enter this mean with
 zero distance. These results describe different aspects of the
 same arithmetic structure. Fixing methionine at $\mathrm{ATG}$
 also preserves this atypicality, and so does counting repeated
-groups once. It does not persist when amino acids
+groups once. With a correction for the choice of modulus from~$2$
+to~$200$ the atypicality of the pool persists: the corrected
+$p_{\mathrm{MC}}$ for \texttt{S2} and \texttt{S4sense} are about $0.003$. It does not persist when amino acids
 are permuted only among blocks of equal size. The two models with
 methionine fixed differ only in whether permutations among blocks of
 different sizes, which change the number of codons of the permuted
@@ -3488,8 +3518,9 @@ service codons are restored under the two formal assignments;
 after Key~1 is re-derived, the deviation from random codes
 is less pronounced.
 
-All reported $p_{\mathrm{MC}}$ values are nominal probabilities
-for individual summaries: no multiplicity correction was applied
+All reported $p_{\mathrm{MC}}$ values other than those corrected for
+the choice of modulus are nominal probabilities for individual
+summaries: no other multiplicity correction was applied
 to either the main summaries or the additional checks, and dependent $p$-values
 are not combined by multiplication. The modulus $37$ is taken
 from prior literature~\cite{shcherbak1993,shcherbak2003,makukov2013,panov2024}; the main summaries were formally defined
@@ -3681,7 +3712,11 @@ itself. The modulus~$37$ is motivated by prior literature~\cite{shcherbak1993,sh
 but those studies identified it in the standard code itself, and the
 summaries were chosen after inspection of the observed structure. Their nominal $p$-values do not estimate the
 probability of finding an arbitrary arithmetic regularity after
-a search over groups, moduli, and metrics. Dependencies between
+a search over groups, moduli, and metrics. With a scan over the
+moduli from~$2$ to~$200$, the corrected values for \texttt{S2} and
+\texttt{S4sense} in the main model are $0.0031$ and $0.0029$,
+respectively (Section~\ref{sec:discussion-montecarlo}); the search over
+groups and metrics is not included in this correction. Dependencies between
 quantities are preserved in every permutation and are accounted
 for in the comparison, but recurring relations receive
 additional weight in the summaries. When groups of identical or
@@ -3860,7 +3895,11 @@ and the mean distance, the nominal values are
 $p_{\mathrm{MC}}=4.0\times10^{-5}$ and $2.74\times10^{-4}$,
 respectively. Proximity to multiples persists after exact hits
 are excluded, and neither fixing methionine at $\mathrm{ATG}$ nor
-counting repeated groups once removes the atypicality. If amino acids are permuted only
+counting repeated groups once removes the atypicality. With a
+correction for the choice of modulus from~$2$ to~$200$, the
+probabilities are about three thousandths; the best modulus of the
+standard code is~$37$ for the number of divisibilities and~$25$ for
+the mean distance. If amino acids are permuted only
 among blocks of equal size, the standard code does not stand out in
 any summary: the rarity depends on permutations among blocks of
 different sizes, which change the number of codons of the amino
