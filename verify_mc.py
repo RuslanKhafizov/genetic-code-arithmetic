@@ -77,7 +77,7 @@ def main():
         codon
         for codons in boxes.values()
         if len({codon_to_block[codon] for codon in codons}) == 1
-        and codon_to_block[codons[0]] != "Stop"
+        and codon_to_block[codons[0]] != "STOP"
         for codon in codons
     }
 

@@ -400,7 +400,7 @@ def _octet1_codons():
         box.setdefault(c[:2], []).append(c)
     return [c for _, cs in box.items()
             if len({CODON_TO_AA[x] for x in cs}) == 1
-            and CODON_TO_AA[cs[0]] != "Stop"
+            and CODON_TO_AA[cs[0]] != "STOP"
             for c in cs]
 
 def _shifted_sense(codons, dP, dN):

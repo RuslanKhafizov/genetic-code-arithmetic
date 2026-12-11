@@ -48,33 +48,32 @@
 
 \begin{abstract}
 We analyze proton and neutron counts of free neutral amino acids
-across $33$ codon groups of the standard genetic code, defined
-by two natural grouping systems: the Rumer partition and the
-three third-position chemical axes---Keto/Amino, Strong/Weak,
-and Purine/Pyrimidine. After excluding the three stop codons and the initiator
-$\mathrm{ATG}$, the neutron sum of the remaining $60$ codons
-is divisible by~$37$, while the proton sum is one below
-the nearest multiple. The same pattern appears in the
-Keto/Amino asymmetry, which reduces to the tryptophan--isoleucine
-pair with neutron and proton differences of $37$ and $36$.
-Proton parity excludes a difference of $37$
-but does not determine the one-unit deviation. To analyze the symmetries of the complete table, we assign
-equal formal contributions to the three stop codons
-and a separate one to the initiator. Keto/Amino
-balance and divisibility of the global proton and neutron
-sums by~$37$ yield a unique minimal non-negative integer
-solution. The three stop codons contribute $111=3\cdot37$ neutrons
-and the initiator none, equating the global neutron sum
-with the Octet~I nucleon sum without imposing this equality. Across $27$ NCBI tables, the neutron deficit relative
-to the Octet~I nucleon sum and the proton residue
-recur only with the same service-excluded pool.
-Controls highlight third-position groupings and~$37$
-under chosen measures. Monte Carlo comparison with random permutations of amino acids
-among synonymous blocks shows an atypical proximity of the
-standard-code group sums to multiples of~$37$; the result persists
-when methionine is held fixed but not when amino acids are permuted
-only among blocks of equal size. These group-sum patterns depend
-jointly on codon multiplicity and nucleon composition.
+across $33$ codon groups of the standard genetic code, defined by
+the Rumer partition and the third-position nucleotide. Taking
+multiples of~$37$, noted in earlier work, as the starting
+reference, we identify the arithmetic structure of the group sums.
+Excluding the three stop codons and the initiator $\mathrm{ATG}$,
+the remaining 60-codon pool has a neutron sum divisible by~$37$
+and a proton sum one below a multiple. The Keto/Amino group
+asymmetry shows the same pattern, reducing to the
+tryptophan--isoleucine difference of $37$ neutrons and $36$
+protons. With equal formal contributions for the three stop
+codons, Keto/Amino neutron balance fixes the minimal increment
+at~$111$ ($37$ per stop codon, none for $\mathrm{ATG}$), bringing
+the full-table neutron sum to $3700$, the known nucleon sum of
+Rumer's Octet~I. This equality was not imposed; among $27$ NCBI
+tables, the minimal increment from neutron balance alone yields
+it only when the service-excluded pool matches the standard one.
+Divisibilities of absolute group sums by~$37$ concentrate at the
+third position and depend on the molecular representation. Of
+$36$ nucleon quantities of nine pool groups (pool, six
+third-position groups, two octets), $13$ are divisible by~$37$,
+versus about one under amino-acid permutations among synonymous
+codon blocks. Even with each code's best modulus up to~$200$,
+$p=0.0031$ and $37$ stays best, though the count was chosen post
+hoc. With methionine fixed, $p=0.0021$; further restricting
+permutations to equal-sized blocks leaves the standard code
+typical at modulus~$37$.
 \end{abstract}
 
 \tableofcontents
@@ -343,11 +342,11 @@ arithmetic. In the present work, this division is used as a reference
 partition over which nucleon quantities are computed and compared.
 
 The codon table (Figure~\ref{fig:codon-table}) is displayed with its
-axes in the base ordering $C,G,T,A$, which is also the default ordering
+axes in the base ordering $\mathrm{C},\mathrm{G},\mathrm{T},\mathrm{A}$, which is also the default ordering
 of the accompanying visualizer. This ordering has two
 justifications. Chemically, it was introduced by
 Rumer~\cite{rumer1968} on the basis of base type and the number
-of hydrogen bonds in the canonical base pair. The sequence $C,G,T,A$
+of hydrogen bonds in the canonical base pair. The sequence $\mathrm{C},\mathrm{G},\mathrm{T},\mathrm{A}$
 alternates pyrimidines and purines,
 while within each of these classes the member of the Strong pair
 $\{\mathrm{C},\mathrm{G}\}$ precedes the member of the Weak pair
@@ -3413,8 +3412,10 @@ hierarchy are multiples of~$25$ (Section~\ref{sec:discussion-controls});
 the corrected $p_{\mathrm{MC}}$ of this result is $0.0029$. An
 independent run with another seed gives $0.0027$ and $0.0031$. Over the
 moduli from~$2$ to~$100$ the corrected values are $0.0017$ and $0.0015$,
-and over the primes up to~$97$ they are $0.0005$ and $0.0063$; with
-methionine fixed, the estimates are of the same order. The correction
+and over the primes up to~$97$ they are $0.0005$ and $0.0063$. With
+methionine fixed, the corrected values over all moduli from~$2$
+to~$200$ are $0.0021$ and $0.0029$, with the same best moduli; over
+the other modulus sets the estimates are of the same order. The correction
 accounts only for the choice of modulus, not for the choice of the
 grouping system, the pool, the molecular representation, or the
 summaries themselves.
