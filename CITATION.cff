@@ -22,7 +22,10 @@ abstract: >
   visualizer, and scripts for deterministic calculations,
   control analyses, Monte Carlo tests, and sensitivity
   analyses. Independent implementations of the Monte Carlo
-  calculations are also included.
+  calculations are also included. The source code (the
+  scripts and the visualizer) is released under the MIT
+  License (LICENSE-CODE); the preprint, figures, datasets
+  and documentation under CC BY 4.0 (LICENSE).
 keywords:
   - genetic code
   - amino acids
@@ -32,7 +35,7 @@ keywords:
   - divisibility by 37
 license: CC-BY-4.0
 version: "3.0.1"
-date-released: "2026-12-11"
+date-released: "2026-12-12"
 repository-code: "https://github.com/RuslanKhafizov/genetic-code-arithmetic"
 url: "https://github.com/RuslanKhafizov/genetic-code-arithmetic"
 preferred-citation:
