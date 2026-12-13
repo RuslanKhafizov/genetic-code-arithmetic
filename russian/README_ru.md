@@ -1287,8 +1287,8 @@ python3 verify_equal_size_permutations.py
 `codon_groups.csv`, записывает `equal_size_permutations.csv` и работает
 меньше секунды. Параметры `--data-dir` и `--output` позволяют явно указать
 каталоги. Если значения стандартного кода расходятся с опубликованными в
-`mc_significance.csv` и `mc_sensitivity.csv`, скрипт завершается с
-ошибкой и ничего не записывает.
+`mc_significance.csv` и `mc_sensitivity.csv` (они записаны в самом
+скрипте), скрипт завершается с ошибкой и ничего не записывает.
 
 Независимый `verify_equal_size_permutations.py` не читает
 `codon_groups.csv` и не импортирует основной скрипт. Он строит группы из

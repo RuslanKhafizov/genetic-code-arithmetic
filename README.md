@@ -1221,8 +1221,8 @@ The script reads `amino_acids_nucleons.csv`, `genetic_code_codons.csv` and
 `codon_groups.csv`, writes `equal_size_permutations.csv`, and runs in under
 a second. The options `--data-dir` and `--output` specify the input and
 output locations. If the standard-code values differ from those published
-in `mc_significance.csv` and `mc_sensitivity.csv`, the script stops with an
-error and writes nothing.
+in `mc_significance.csv` and `mc_sensitivity.csv` (recorded in the script
+itself), the script stops with an error and writes nothing.
 
 The independent `verify_equal_size_permutations.py` does not read
 `codon_groups.csv` and does not import the main script. It rebuilds groups

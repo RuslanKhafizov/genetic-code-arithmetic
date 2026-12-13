@@ -35,7 +35,10 @@
 
 % Title
 \title{Arithmetic structure of the standard genetic code}
-\author{Ruslan Khafizov}
+\author{Ruslan Khafizov\\[0.5ex]
+\small Independent Researcher, New York, USA\\
+\small Corresponding author. E-mail: \href{mailto:dheocg@gmail.com}{dheocg@gmail.com}\\
+\small ORCID: \href{https://orcid.org/0009-0004-0498-1229}{0009-0004-0498-1229}}
 \date{\today\\[1ex]
 \small Preprint DOI:~\href{https://doi.org/10.5281/zenodo.20751290}{10.5281/zenodo.20751290}}
 % Portable filenames: line breaks are allowed after underscores.
@@ -57,8 +60,8 @@ the remaining 60-codon pool has a neutron sum divisible by~$37$
 and a proton sum one below a multiple. The Keto/Amino group
 asymmetry shows the same pattern, reducing to the
 tryptophan--isoleucine difference of $37$ neutrons and $36$
-protons. With equal formal contributions for the three stop
-codons, Keto/Amino neutron balance fixes the minimal increment
+protons. With non-negative formal contributions, equal for the
+stop codons, Keto/Amino neutron balance fixes the minimal increment
 at~$111$ ($37$ per stop codon, none for $\mathrm{ATG}$), bringing
 the full-table neutron sum to $3700$, the known nucleon sum of
 Rumer's Octet~I. This equality was not imposed; among $27$ NCBI
@@ -88,7 +91,7 @@ domains of life, and the limited scope of variation
 in the known alternative codes, indicate that the
 basic structure of the standard code was already
 established at the early stages of biological
-evolution~\cite{crick1968}. Any organizational regularities present in its arithmetic structure therefore require precise analysis as one of the few potential sources of information about the early stages of life.
+evolution~\cite{crick1968}. Any organizational regularities present in its arithmetic structure therefore require precise analysis as potential sources of information about the early stages of life.
 
 The formal structure of the standard genetic code has been studied since shortly after its decipherment. Yu.~B.~Rumer~\cite{rumer1966,rumer1968} introduced the partition of the $64$ codons into two classes of $32$ codons each, Octet~I (the eight four-fold degenerate families) and Octet~II (the remaining codons), related by the involution $R = (\mathrm{T} \leftrightarrow \mathrm{G}, \mathrm{C} \leftrightarrow \mathrm{A})$. Shcherbak~\cite{shcherbak1993,shcherbak2003} showed that for several codon
 groups the amino acid nucleon sums are divisible by~$37$. In joint work
@@ -96,8 +99,8 @@ with Makukov~\cite{makukov2013}, he gave a systematic account of these regularit
 
 The present analysis uses the proton and neutron counts of the twenty canonical amino acids in their free neutral forms under the most-abundant-isotope convention; once these conventions are fixed, the counts are uniquely determined. These quantities are considered together with two natural grouping systems defined independently of the nucleon arithmetic. The first is the Rumer partition. The second is
 given by the three chemical axes of the third codon
-position~--- Keto/Amino, Strong/Weak, and
-Purine/Pyrimidine~--- which exhaust the partitions
+position---Keto/Amino, Strong/Weak, and
+Purine/Pyrimidine---which exhaust the partitions
 of the four nucleotide bases into two pairs and
 correspond to the functional-group, hydrogen-bond,
 and ring-topology dichotomies of nucleobase
@@ -251,8 +254,8 @@ table~1)~\cite{ncbi2024geneticcodes}. The three codons $\mathrm{TAA}$,
 $\mathrm{TAG}$ and $\mathrm{TGA}$ act as stop signals, whereas
 $\mathrm{ATG}$ encodes methionine and serves as the canonical
 translation-initiation signal. For the purposes of the present
-arithmetic analysis, these four codons~--- the three stop codons and
-$\mathrm{ATG}$ in its initiator role~--- are referred to as
+arithmetic analysis, these four codons---the three stop codons and
+$\mathrm{ATG}$ in its initiator role---are referred to as
 \emph{service codons}. Among possible initiation codons, $\mathrm{ATG}$
 is predominant~\cite{hecht2017}. Its RNA equivalent $\mathrm{AUG}$ is the only one of
 them fully complementary to the $\mathrm{CAU}$ anticodon of the
@@ -667,7 +670,7 @@ Shcherbak~\cite{shcherbak1993,shcherbak2003}, by Shcherbak and Makukov~\cite{mak
 Panov and Filatov~\cite{panov2024}. When a value is divisible by~$37$, its displayed
 factorization also exposes any further factors of the quotient; these
 are not assigned separate evidential weight without an additional
-analysis. Nonzero residues are reported descriptively only when they enter
+analysis. Non-zero residues are reported descriptively only when they enter
 exact relations among predefined groups or form recurring patterns of
 one-unit deviations from the nearest multiple of~$37$.
 
@@ -927,6 +930,9 @@ corresponding CSV files. An online
 version is available at
 \url{https://ruslankhafizov.github.io/genetic-code-arithmetic/}.
 
+\paragraph{Use of AI tools in code development.}
+The analysis scripts, the independent cross-check implementations and the visualizer were written with the assistance of AI coding tools: Claude Code (Anthropic; mainly Claude Opus 5.5), Codex (OpenAI; GPT-6.2 and GPT-6.3) and Gemini (Google). The author specified the calculations and checks, reviewed the code and takes responsibility for it. No reported number was produced by these tools directly: the deterministic results are computed by the scripts from the input datasets, the Monte Carlo and exact permutation results are reproduced by independent implementations, and the scripts and data are archived with the release. The figures are drawn by the visualizer, which computes the displayed values from the amino-acid data; these values were checked against the computed tables, and no figure was generated by a generative AI tool.
+
 \paragraph{Supplementary control datasets.}
 \texttt{controls.py} reads the same five input files, uses only the
 Python standard library and writes four deterministic datasets:
@@ -944,7 +950,7 @@ Python standard library and writes four deterministic datasets:
         under Key~0 and Key~1 (exactly the groups that contain no
         service codons); all Key~0 quantities; and all Key~1
         quantities. For each prime it records the numbers of
-        divisible instances, distinct nonzero values and distinct odd
+        divisible instances, distinct non-zero values and distinct odd
         cores, together with a reference value $m/p$ for $m$ distinct
         values. This reference describes residue uniformity and is not
         a statistical null model or a $p$-value;
@@ -1040,7 +1046,7 @@ These results form the basis of the arithmetic structure that is
 traced further as the service codons are restored. The neutron sum of the service-excluded pool is divisible by~$37$,
 whereas the proton sum falls one unit short of the nearest multiple.
 Through the difference~$\Delta$ this deviation is traced to the codons
-with $\mathrm{G}$ at the third position within Octet~II~--- the group
+with $\mathrm{G}$ at the third position within Octet~II---the group
 that contains the initiator $\mathrm{ATG}$ in the full table
 (Section~\ref{sec:results-sensepool}). The nucleon sum of Octet~I is
 divisible by~$37$, and all four of its quantities are divisible
@@ -1100,12 +1106,12 @@ differ by one for Purine:
 
 Keto, Strong, Amino, and Weak each contain $30$ codons in the pool, Purine
 contains $28$, and Pyrimidine contains $32$. The same two values of
-$\Delta$, $295$ and $296$, arise in all three partitions~--- both for
+$\Delta$, $295$ and $296$, arise in all three partitions---both for
 parts of equal size $30/30$ and for the unequal split $28/32$.
 
 At the level of the one-nucleotide groups none of the sums $P$ and $N$ is
-a multiple of~$37$, and the one-unit deviation in~$\Delta$ is carried by one group
---- the branch $\{\mathrm{G}\}$, common to Keto, Strong, and Purine:
+a multiple of~$37$, and the one-unit deviation in~$\Delta$ is carried by one group---the
+branch $\{\mathrm{G}\}$, common to Keto, Strong, and Purine:
 \[
 \Delta_{\mathrm{SE}}(\{\mathrm{G}\}) = 147 = 4 \cdot 37 - 1,
 \qquad
@@ -1259,8 +1265,8 @@ N(\mathcal{C}_{\mathrm{SE}})
 
 At the $16$-codon level, exact halving gives residues $+1$ for $P$ and
 $-1$ for $N$ modulo~$37$.
-Of the four $8$-codon groups, the two pyrimidine groups---
-$\{\mathrm{C}\} \cap \mathrm{Octet~I}$ (id~19) and
+Of the four $8$-codon groups, the two pyrimidine
+groups---$\{\mathrm{C}\} \cap \mathrm{Octet~I}$ (id~19) and
 $\{\mathrm{T}\} \cap \mathrm{Octet~I}$ (id~21)---form the Pyrimidine
 group within Octet~I (id~18), which enters the pyrimidine cascade in
 Section~\ref{sec:results-pyrimidine}.
@@ -1366,7 +1372,7 @@ Under the naive reading (Key~0), summation is performed over the complete
 $64$-codon table: the stop-codon contribution is zero, whereas the initiator
 $\mathrm{ATG}$ is counted as methionine
 (Section~\ref{sec:parametrization}). Thus, in passing from the
-service-excluded pool to the complete table, the only nonzero contribution
+service-excluded pool to the complete table, the only non-zero contribution
 comes from $\mathrm{ATG}$:
 \[
 \bigl(T(\mathrm{Met}),P(\mathrm{Met}),N(\mathrm{Met}),
@@ -1575,8 +1581,8 @@ the purine branch $\{\mathrm{A}\}$ is an additional numerical fact.
 Under Key~0, its two restored positions are occupied by stop codons,
 so the pool value $\Delta=73$ is preserved while the group size
 increases to eight codons. The $\{\mathrm{G}\}$ branch already
-differs in the service-excluded pool, where it has $\Delta=72$
-rather than $73$ in the other branches; the $\mathrm{ATG}$
+differs in the service-excluded pool, where it has $\Delta=72$,
+compared with $73$ in the other branches; the $\mathrm{ATG}$
 contribution changes this value to $83$
 (Section~\ref{sec:results-sensepool}).
 
@@ -1757,7 +1763,7 @@ the divisibility conditions in the analytical derivation of Key~1
 \paragraph{Two pairs with differences $37$ and $36$ and the structural
 selection of Trp--Ile.}
 The $\mathrm{Trp}$--$\mathrm{Ile}$ pair is singled out by the structure
-of the table, not by nucleon counts: cancelling matching contributions
+of the table, not by nucleon counts: canceling matching contributions
 in the Keto and Amino groups leaves exactly its difference. Yet among
 the $190$ pairs of canonical amino acids, only one other pair,
 $\mathrm{Trp}$--$\mathrm{Leu}$, gives the same absolute differences of
@@ -2521,7 +2527,7 @@ reach the $32$-codon level:
 296=2\cdot148=150+146.
 \]
 Thus the cascade describes one agreement at several
-levels. It also persists for nonminimal assignments
+levels. It also persists for non-minimal assignments
 in the two-axis family of
 Section~\ref{sec:results-key1-uniqueness}: increasing
 both parameters by the same amount leaves $\Delta$
@@ -2727,8 +2733,8 @@ stop codons, and the sum of structural Octet~I agree.
 
 On the proton side, moving from the minimal balanced
 assignment to the minimal balanced assignment with
-divisibility by~$37$ requires four additional protons
---- one for each service position.
+divisibility by~$37$ requires four additional protons---one
+for each service position.
 Their equal distribution between Keto and Amino
 preserves balance. Since all four positions belong
 to Purine, the same increment eliminates the difference
@@ -2915,8 +2921,8 @@ and $\mathrm{TAG}$ contributes equally to both halves, separately
 for protons
 and for neutrons; these contributions are not divisible by~$37$.
 In
-the models where the standard differences are preserved, none of
-the four sums is divisible by~$37$: the neutron residues are equal
+the models of these tables where the standard differences are
+preserved, none of the four sums is divisible by~$37$: the neutron residues are equal
 and non-zero, and the proton residue of Keto is one less than the
 proton residue of Amino.
 
@@ -2941,8 +2947,8 @@ separate one; the total added contribution is minimized under
 non-negative integer parameters, separately for $P$ and $N$. The
 parameters are derived anew for each table.
 
-Balance with divisibility has a joint solution in protons and
-neutrons not for every table: under Model~1 it is absent for
+Balance with divisibility has no joint solution in protons and
+neutrons for some tables: under Model~1 it is absent for
 tables $14$, $25$ and $33$, and under Model~2 also for $27$, $28$
 and
 $31$. Under balance alone a joint solution is absent only for
@@ -2974,7 +2980,7 @@ Key~1 in all four quantities across all $33$ groups. The
 assignments themselves, however, differ. For table~2, for
 instance, the result is $(P,N)=(26,24)$ per stop codon and
 $(80,69)$ for $\mathrm{ATG}$, and
-for table~10 $(10,17)$ and $(28,20)$ respectively. Table~10
+for table~10, $(10,17)$ and $(28,20)$, respectively. Table~10
 differs from the
 standard table only in reading $\mathrm{TGA}$ as cysteine; in the
 other
@@ -2988,10 +2994,10 @@ including the nucleon sum $7992=8\cdot999$, therefore does not
 amount to
 agreement of the sums of the individual groups.
 
-The same minimal assignment as for the standard code~--- $(37,37)$
+The same minimal assignment as for the standard code---$(37,37)$
 for
-each stop codon and $(1,0)$ for the initiator $\mathrm{ATG}$~---
-is obtained only
+each stop codon and $(1,0)$ for the initiator $\mathrm{ATG}$---is
+obtained only
 for tables $1$, $11$ and $28$ under Model~1 and $1$, $11$ under
 Model~2. What is distinguished is the form of the assignment
 rather than the magnitude of the added contribution itself: tables
@@ -3265,7 +3271,9 @@ are transferred together. Six main summaries are considered.
 \texttt{S1}--\texttt{S3} and \texttt{S4sense} are evaluated in
 the service-excluded pool ($60$ codons): $\mathrm{ATG}$,
 $\mathrm{TAA}$, $\mathrm{TAG}$, and $\mathrm{TGA}$ are excluded
-from every group in every trial. \texttt{S4a} and \texttt{S4b}
+from every group in every trial. Thus, none of these four
+summaries depends on the values assigned to the service codons.
+\texttt{S4a} and \texttt{S4b}
 extend the analysis to the complete table under Key~0 and Key~1,
 respectively.
 
@@ -3284,7 +3292,62 @@ the summary identifiers and results are reported in
 codon groups, a direct search when deriving Key~1, and a different
 random seed (\texttt{seed=12345}). It reproduces the observed
 statistics exactly and the tail probabilities within the expected
-Monte Carlo error.
+Monte Carlo error. Table~\ref{tab:permutations-37} compares the results
+of three permutation models at a fixed modulus of~$37$.
+
+\begin{table}[!htb]
+\centering
+\caption{Results of the permutation tests at a fixed modulus of~$37$}
+\label{tab:permutations-37}
+\medskip
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Main model}
+ & \multicolumn{2}{c}{Methionine at $\mathrm{ATG}$} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Summary & Level & \begin{tabular}[b]{@{}c@{}}Standard\\code\end{tabular} & Mean & \begin{tabular}[b]{@{}c@{}}$p_{\mathrm{MC}}$\\(95\% interval)\end{tabular} & $p_{\mathrm{MC}}$ & \begin{tabular}[b]{@{}c@{}}Equal-sized blocks\\Classes out of~$252$\end{tabular} \\
+\midrule
+\texttt{S1} & pool & $1$ & $0.000799$ & \begin{tabular}[t]{@{}c@{}}$0.000800$\\ {\footnotesize($0.000746$--$0.000856$)}\end{tabular} & --- & $252$ \\
+\addlinespace
+\texttt{S2} & pool & $13$ & $1.0299$ & \begin{tabular}[t]{@{}c@{}}$0.000040$\\ {\footnotesize($0.000029$--$0.000053$)}\end{tabular} & $0.000026$ & $45$ \\
+\addlinespace
+\texttt{S3} & pool & $14$ & $2.1311$ & \begin{tabular}[t]{@{}c@{}}$0.025135$\\ {\footnotesize($0.024829$--$0.025443$)}\end{tabular} & --- & $40$ \\
+\addlinespace
+\texttt{S4sense} & pool & $4.8182$ & $9.1495$ & \begin{tabular}[t]{@{}c@{}}$0.000274$\\ {\footnotesize($0.000242$--$0.000307$)}\end{tabular} & $0.000268$ & $59$ \\
+\addlinespace
+\texttt{S4pos} & pool & $6.1154$ & $9.4195$ & \begin{tabular}[t]{@{}c@{}}$0.001602$\\ {\footnotesize($0.001525$--$0.001681$)}\end{tabular} & $0.001531$ & $76$ \\
+\addlinespace
+\texttt{S4a} & Key~0 & $5.5606$ & $9.0157$ & \begin{tabular}[t]{@{}c@{}}$0.002807$\\ {\footnotesize($0.002704$--$0.002912$)}\end{tabular} & --- & $108$ \\
+\addlinespace
+\texttt{S4b} & Key~1 & $4.6364$ & $7.7397$ & \begin{tabular}[t]{@{}c@{}}$0.021106$\\ {\footnotesize($0.020825$--$0.021389$)}\end{tabular} & --- & $58$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Note.} Level: the service-excluded pool, Key~0, or Key~1.
+Main model: all $20$ amino acids are permuted among the synonymous
+blocks, $10^{6}$ trials; the mean is taken over random codes,
+$p_{\mathrm{MC}}=(b+1)/(M+1)$, and the parentheses give the $95\%$
+Wilson interval for the proportion $b/M$. Methionine is fixed at
+$\mathrm{ATG}$ in both rightmost columns. The penultimate column gives
+$p_{\mathrm{MC}}$ estimates from $10^{6}$ permutations of the other
+$19$ amino acids among all remaining blocks. A dash indicates that no
+estimate is reported. The last column restricts permutations to
+equal-sized blocks and reports how many of the~$252$ equiprobable
+classes yield a result at least as extreme as that of the standard
+code, as determined by exact enumeration. \texttt{S1} is an indicator equal to $1$ if
+$N(\mathcal{C}_{\mathrm{SE}})$ and $T(\mathrm{Octet~I})$ are both
+divisible by~$37$, and $0$ otherwise; its mean is the fraction of random
+codes with this event. Equal or greater values are counted for
+\texttt{S2} and \texttt{S3}, and equal or smaller values for
+\texttt{S4sense}, \texttt{S4pos}, \texttt{S4a}, and \texttt{S4b}.
+\texttt{S4pos} is an additional post hoc check; the other six
+summaries are the main ones. All $p_{\mathrm{MC}}$ values are nominal.
+\end{minipage}
+\end{table}
 
 \texttt{S1} tests joint divisibility by $37$ of the neutron
 sum of the service-excluded pool and the nucleon sum of
@@ -3293,19 +3356,14 @@ $N(\mathcal{C}_{\mathrm{SE}}) = 3589 = 97 \cdot 37$ and
 $T(\mathrm{Octet~I}) = 3700 = 100 \cdot 37$.
 In random codes, both sums are tested for divisibility without
 requiring them to match their exact values in the standard code.
-The result is $p_{\mathrm{MC}} = 0.000800$ with a $95\%$ interval
-of $0.000746$--$0.000856$. The joint event is estimated directly,
+The joint event is estimated directly,
 without assuming independence of the two divisibilities.
 
 \texttt{S2} counts quantities divisible by $37$ among $T$, $P$,
 $N$, and $\Delta$ for nine groups restricted to the
 service-excluded pool: the full pool, the six groups of the
 three chemical axes, and the two octets. In the standard code, $13$ of
-$36$ quantities are divisible, whereas the mean in random codes
-is $1.0299$.
-A result of at least $13$ occurred in $39$ of $10^{6}$ trials:
-$p_{\mathrm{MC}} = 4.0 \times 10^{-5}$,
-$95\%$ interval $2.9 \times 10^{-5}$--$5.3 \times 10^{-5}$.
+$36$ quantities are divisible.
 The quantities are linked by the identities $T=P+N$ and
 $\Delta=P-N$ and by pairwise equality of the sums of the twin
 groups Keto/Strong and Amino/Weak; sums of complementary groups
@@ -3326,9 +3384,7 @@ including sets that differ from the observed one.
 \texttt{S3} applies the same count only to the $17$ groups
 that originally contain no service codons, giving $68$
 quantities in total. The standard code has $14$ divisible
-quantities, against a mean of $2.1311$ in random codes:
-$p_{\mathrm{MC}} = 0.025135$,
-$95\%$ interval $0.024829$--$0.025443$.
+quantities.
 Eleven divisibilities follow from
 $T(\mathrm{Octet~I}) = 100 \cdot 37$, and the remaining three
 form the pyrimidine $\Delta$-cascade:
@@ -3343,11 +3399,7 @@ restricted to the service-excluded pool, the distances
 of $T$, $P$, $N$, and $\Delta$ to the nearest multiple of $37$
 are calculated; all $132$ distances are then averaged.
 Zero values are included with a distance of zero.
-The mean distance is $4.8182$ in the standard code and $9.1495$
-in random codes:
-$p_{\mathrm{MC}} = 0.000274$,
-$95\%$ interval $0.000242$--$0.000307$.
-The pool's atypicality is therefore also apparent in proximity
+The pool's atypicality is also apparent in proximity
 to multiples, including values that are not exactly divisible
 by $37$.
 
@@ -3356,22 +3408,16 @@ were excluded from the \texttt{S4sense} distance set in the
 standard code and in each random code. If all distances are zero,
 the statistic is defined as zero; such trials are not discarded,
 but none occurred in the runs.
-The mean of the remaining distances is $6.1154$ in the standard
-code and $9.4195$ in random codes: nominal
-$p_{\mathrm{MC}} = 0.001602$, $95\%$ interval
-$0.001525$--$0.001681$.
-Thus, the deviation from random codes persists after exact
+The deviation from random codes persists after exact
 hits on multiples of $37$ are excluded.
 
 In the main model, excluding $\mathrm{ATG}$ removes whichever
 amino acid was assigned to its block. To examine the role of
 this choice, an additional conditional model fixes methionine
 at $\mathrm{ATG}$ and permutes the other $19$ amino acids among
-the remaining blocks. The results are
-$p_{\mathrm{MC}} = 0.000026$ for \texttt{S2},
-$0.000268$ for \texttt{S4sense}, and $0.001531$ for
-\texttt{S4pos}. Atypicality persists when the set of amino acids
-represented in the pool is held fixed.
+the remaining blocks. Under this model, the standard code remains
+atypical for all three summaries tested (\texttt{S2}, \texttt{S4sense},
+and \texttt{S4pos}).
 
 The groups of \texttt{S2}, \texttt{S4sense} and \texttt{S4pos}
 partly repeat one another in composition. The twin groups, as well as the groups $\{\mathrm{C}\}$
@@ -3441,11 +3487,7 @@ Stop codons contribute zero, and $\mathrm{ATG}$ contributes
 the profile of the amino acid assigned to its block in the
 code being evaluated: methionine in the standard code and
 the result of the permutation in a random code.
-The mean distance is $5.5606$ in the standard code and $9.0157$
-in random codes:
-$p_{\mathrm{MC}} = 0.002807$,
-$95\%$ interval $0.002704$--$0.002912$.
-Proximity to multiples is thus retained when service codons
+Proximity to multiples is retained when service codons
 are restored under this formal assignment.
 
 \texttt{S4b} evaluates the mean distance after deriving Key~1.
@@ -3464,11 +3506,7 @@ permutation, and all permutations contribute to \texttt{S4b}.
 Some NCBI tables with a different distribution of service codons
 have no joint solution for $P$ and $N$
 (Section~\ref{sec:discussion-trpile-robustness}).
-The mean distance is $4.6364$ in the
-standard code and $7.7397$ in random codes:
-$p_{\mathrm{MC}} = 0.021106$,
-$95\%$ interval $0.020825$--$0.021389$.
-This probability describes the proximity of group quantities
+In the main model, $p_{\mathrm{MC}}$ for \texttt{S4b} describes the proximity of group quantities
 to multiples of $37$ after the same key-derivation procedure
 has been applied to every code being compared.
 
@@ -3486,11 +3524,9 @@ service-excluded pool, the Keto/Amino differences, the Key~1
 assignment and the nucleon sum of Octet~I are the same in all classes. Of the $36$ quantities in
 \texttt{S2}, $28$ are constant, including $12$ of the $13$
 divisibilities of the standard code; across the classes, \texttt{S2}
-equals $12$, $13$ or~$14$. A result at least as extreme as the
-observed one occurs in $45$ of the $252$ classes for \texttt{S2}, in
-$59$ for \texttt{S4sense} and in $76$ for \texttt{S4pos}. For
-\texttt{S3}, \texttt{S4a} and \texttt{S4b} the corresponding numbers
-are $40$, $108$ and $58$, and \texttt{S1} holds in every class. Thus,
+equals $12$, $13$ or~$14$. The number of classes with a result at
+least as extreme as the observed one is given in the last column of
+Table~\ref{tab:permutations-37}. Thus,
 under these permutations the standard code does not fall in the rare
 tail for any summary. The calculation uses no random numbers and is
 implemented in \texttt{equal\_size\_permutations.py}; the results are
@@ -3921,6 +3957,15 @@ such an assignment, and Key~1 shows that they can be reconciled
 in the complete table under explicitly stated conditions.
 The search for biological mechanisms that could explain these
 links remains a direction for further research.
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used Claude (Anthropic), Codex (OpenAI) and Gemini (Google) to help draft, edit and translate the text from the Russian original into English; to write the analysis scripts, the independent cross-check implementations and the visualizer used to draw the figures; and to check calculations, references and the consistency between the Russian and English versions, and to review the drafts. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 
 \bibliography{references}
 
