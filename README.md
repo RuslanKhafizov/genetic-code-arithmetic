@@ -136,8 +136,11 @@ Online:
 Each figure reproduces an on-screen panel of `visualization.html` with
 its default settings (the standard code, the order C, G, T, A, the Pos 3
 tab): Figure 1 is the codon table under Key 0, and Figures 2–4 are the
-group panel under POOL60, Key 0 and Key 1. Unlike the figures, the
-screen colors equal values and shows a legend under the group panel.
+group panel under POOL60, Key 0 and Key 1. Figure 4 and the
+corresponding on-screen panel use the color of the digits to highlight
+cases where two of the quantities T, P and N have the same value.
+Figures 2 and 3 contain no such equalities. The legend below the group
+panel appears only on screen.
 
 ### Input datasets
 
@@ -1436,12 +1439,12 @@ of its hydrogen and nitrogen atom counts, which always coincide
 (see `amino_acids_proton_differences.csv`). This yields a natural partition
 of the 20 amino acids into two groups:
 
-- Group 1 (15 amino acids): odd H count, odd N count — neutron count is odd,
+- Group 1 (15 amino acids): odd H and N atom counts — neutron count is odd,
   total nucleon count is odd.
   Members: Gly, Ala, Ser, Pro, Val, Thr, Cys, Ile, Leu, Asp, Glu, Met,
   His, Phe, Tyr.
 
-- Group 2 (5 amino acids): even H count, even N count — neutron count is even,
+- Group 2 (5 amino acids): even H and N atom counts — neutron count is even,
   total nucleon count is even.
   Members: Asn, Gln, Lys, Arg, Trp.
 
