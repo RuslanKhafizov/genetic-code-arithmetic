@@ -56,7 +56,7 @@ the Rumer partition and the third-position nucleotide. Taking
 multiples of~$37$, noted in earlier work, as the starting
 reference, we identify the arithmetic structure of the group sums.
 Excluding the three stop codons and the initiator $\mathrm{ATG}$,
-the remaining 60-codon pool has a neutron sum divisible by~$37$
+the 60-codon pool has a neutron sum divisible by~$37$
 and a proton sum one below a multiple. The Keto/Amino group
 asymmetry shows the same pattern, reducing to the
 tryptophan--isoleucine difference of $37$ neutrons and $36$
@@ -72,11 +72,11 @@ third position and depend on the molecular representation. Of
 $36$ nucleon quantities of nine pool groups (pool, six
 third-position groups, two octets), $13$ are divisible by~$37$,
 versus about one under amino-acid permutations among synonymous
-codon blocks. Even with each code's best modulus up to~$200$,
-$p=0.0031$ and $37$ stays best, though the count was chosen post
-hoc. With methionine fixed, $p=0.0021$; further restricting
-permutations to equal-sized blocks leaves the standard code
-typical at modulus~$37$.
+codon blocks. With each code's best modulus ($2$--$200$), this
+post hoc count yields $p=0.0031$, or $p=0.0021$ with methionine
+fixed. For the standard code, $37$ remains best. With methionine
+fixed, restricting permutations to equal-sized blocks leaves the
+standard code typical at modulus~$37$.
 \end{abstract}
 
 \tableofcontents
@@ -761,18 +761,13 @@ Key~0 or Key~1.
 
 \begingroup\sloppy
 
-The principal deterministic results of this study are produced by
-\texttt{reproduce.py}. The script reads five input datasets and
-writes 18 computed output datasets. A separate deterministic script,
-\texttt{controls.py}, writes four control datasets. The main
-statistical calculation is performed by \texttt{mc\_significance.py},
-and the additional checks by \texttt{mc\_sensitivity.py}. They write
-\texttt{mc\_significance.csv} and \texttt{mc\_sensitivity.csv},
-respectively; the second script also writes
-\texttt{group\_weight\_sensitivity.csv} and \texttt{modulus\_scan\_sensitivity.csv}. The results are independently verified by
-\texttt{verify\_mc.py} and \texttt{verify\_mc\_sensitivity.py}.
-By default, all data paths are resolved relative to the directory
-of the corresponding script.
+The principal deterministic calculations are performed by
+\texttt{reproduce.py}, which writes 18 computed datasets from five
+input datasets. The script \texttt{controls.py} writes four control
+datasets. The main Monte Carlo calculation is performed by
+\texttt{mc\_significance.py}, and the additional checks by
+\texttt{mc\_sensitivity.py}. Their results are independently verified
+by \texttt{verify\_mc.py} and \texttt{verify\_mc\_sensitivity.py}.
 
 \paragraph{Input datasets.}
 Five input files define the numerical and structural basis of the
@@ -795,61 +790,45 @@ analysis:
         (Section~\ref{sec:parametrization}).
 \end{itemize}
 
-\paragraph{Per-key computed datasets.}
-For each of the two principal keys, Key~0 and Key~1,
-\texttt{reproduce.py} writes four files. The prefixes
-\texttt{key0\_} and \texttt{key1\_} identify the active key:
+\paragraph{Computed datasets for the pool and the two keys.}
+For each of the three analytical levels---the service-excluded pool,
+Key~0 and Key~1---\texttt{reproduce.py} writes four files. The
+prefixes \texttt{pool60\_}, \texttt{key0\_} and \texttt{key1\_}
+identify the corresponding analytical level:
 \begin{itemize}
-  \item \texttt{*\_nucleon-data.csv} contains the four reported
-        group quantities $P$, $N$, $T$ and $\Delta$ for all 33
-        groups; $T$ and $\Delta$ are derived from $P$ and $N$;
+  \item \texttt{*\_nucleon-data.csv} contains $P$, $N$, $T$ and
+        $\Delta$ for all 33 groups;
   \item \texttt{*\_divisibility-37.csv} expresses every quantity
         exactly as $q\cdot37+r$;
-  \item \texttt{*\_equalities.csv} exhaustively enumerates exact
-        numerical equalities and classifies them in the
-        \texttt{Match\_Type} column as \texttt{DIFF\_PARAM},
-        \texttt{CROSS\_PARAM} or \texttt{SAME\_PARAM}, following
-        Section~\ref{sec:criteria};
-  \item \texttt{*\_ratios.csv} contains the six ratios $P/T$, $N/T$,
-        $\Delta/T$, $P/N$, $\Delta/P$ and $\Delta/N$ both as exact
-        reduced fractions and as rounded decimal approximations.
+  \item \texttt{*\_equalities.csv} lists all exact equalities with
+        their classification according to Section~\ref{sec:criteria};
+  \item \texttt{*\_ratios.csv} contains the six ratios defined in
+        Section~\ref{sec:criteria} as reduced fractions and their
+        decimal approximations.
 \end{itemize}
-The two keys therefore produce eight output files.
-
-\paragraph{Service-excluded-pool datasets.}
-For the service-excluded pool, the script writes four analogous
-files:
-\texttt{pool60\_nucleon-data.csv},
-\texttt{pool60\_divisibility-37.csv},
-\texttt{pool60\_equalities.csv} and
-\texttt{pool60\_ratios.csv}. Before summation, the service codons are
-removed from every group $G$, so that the number of codons included is
-$|G\cap\mathcal{C}_{\mathrm{SE}}|$. No parametric key is applied.
+For the service-excluded pool, the service codons are removed from
+every group $G$ before summation, so that the number of codons
+included is $|G\cap\mathcal{C}_{\mathrm{SE}}|$. No parametric key is
+applied.
 
 \paragraph{Amino acid differences.}
-Three files written once,
-\texttt{amino\_acids\_proton\_differences.csv},
-\texttt{amino\_acids\_neutron\_differences.csv} and
-\texttt{amino\_acids\_nucleon\_differences.csv}, enumerate the
-absolute differences $|\delta P|$, $|\delta N|$ and $|\delta T|$,
-respectively, for all $\binom{20}{2}=190$ unordered pairs of
-canonical amino acids.
+Three further datasets contain the absolute differences
+$|\delta P|$, $|\delta N|$ and $|\delta T|$ for all 190 unordered
+pairs of canonical amino acids (Section~\ref{sec:composition}).
 
-\paragraph{Table-dependent NCBI pools.}
-The remaining three outputs of the core script compare the standard
-code with the other tables in
-\texttt{ncbi\_genetic\_code\_registry.csv}. Because the sets of stop
-codons differ between tables, we do not assume in advance that every
-analyzed pool contains 60 codons. Two models are used. Model~1 excludes
-$\mathrm{ATG}$ and every codon listed in the \texttt{Stop\_Codons}
-field. Model~2 excludes $\mathrm{ATG}$ and only the permanent stop
-codons marked \texttt{*} in the \texttt{Amino\_Acids} field;
-context-dependent stops~\cite{swart2016,heaphy2016,zahonova2016} are included in the analysis with the amino
-acid assignments recorded for them. The models coincide for tables
-without context-dependent stops. For the standard table, both models
-give the same 60-codon service-excluded pool. The actual number of
-codons in the analyzed pool is recorded for both models (columns
-\texttt{Pure\_Codons\_Count} and \texttt{Pure\_Codons\_Count\_Alt}).
+\paragraph{Comparison of NCBI tables.}
+The remaining three datasets compare the standard code with the other
+genetic codes in the NCBI registry. Because the sets of stop codons
+differ, the size of the analyzed pool is determined separately for
+each table. Model~1 excludes $\mathrm{ATG}$ and all stop codons of
+the table, including context-dependent
+ones~\cite{swart2016,heaphy2016,zahonova2016}. Model~2 excludes
+$\mathrm{ATG}$ and only the permanent stop codons marked with an
+asterisk in the registry; context-dependent stop codons are included
+with the amino acid assignments recorded for them. The models
+coincide for tables without context-dependent stop codons. For the
+standard table, both models give the same 60-codon service-excluded
+pool.
 
 \texttt{deficit\_models\_analysis.csv} contains one row for each of
 the 27 tables. The full proton and neutron sums follow the registered
@@ -877,7 +856,7 @@ $54$ rows: one for each table and each model.
 For protons and neutrons separately, non-negative integer
 assignments are determined by minimizing the total
 contribution of the service codons. All stop codons
-in the chosen model receive the same value,
+in the chosen model, if any, receive the same value,
 while $\mathrm{ATG}$ receives a separate value.
 Two procedures are compared: Keto/Amino balance alone
 and the same balance with the additional requirement
@@ -890,34 +869,23 @@ without a unique assignment, and the absence of a solution.
 The application of these procedures to the standard code
 is presented in Section~\ref{sec:results-key1-derivation}.
 
-\paragraph{Reproducibility of the core pipeline.}
-\texttt{reproduce.py} uses only the Python standard library and
-requires neither external packages nor a virtual environment. The
-computation is deterministic: outputs are written in UTF-8 with LF
-line endings and a fixed row order. The canonical repository files
-are regenerated from the five inputs without manual editing. All
-group sums and residues use integer arithmetic, while ratios are first
-reduced exactly by their greatest common divisor. The decimal columns
-in \texttt{*\_ratios.csv} are rounded representations of exact
-fractions and are not used to obtain any result. Every deterministic
-numerical claim can be traced to a specific cell or to a documented
-exact combination of cells in the output files.
+\paragraph{Reproducibility of the calculations.}
+All scripts use only the Python standard library. All 18 core
+and four control datasets are regenerated from the five input
+datasets without manual editing. Group sums and residues are computed
+in integers, and ratios are reduced exactly. Rounded decimal
+representations of fractions are not used in any calculation. Every
+deterministic numerical claim can be traced to a specific cell or to
+a documented exact combination of cells in the output files.
 
-Neither \texttt{reproduce.py} nor \texttt{controls.py} uses
-randomization, and neither does the exact check of permutations
-among blocks of equal size (\texttt{equal\_size\_permutations.py}
-and its independent implementation
-\texttt{verify\_equal\_size\_permutations.py}). Randomization is
-used in the main Monte Carlo
-calculation (\texttt{mc\_significance.py}), the additional checks
-(\texttt{mc\_sensitivity.py}), and their independent
-implementations (\texttt{verify\_mc.py} and
-\texttt{verify\_mc\_sensitivity.py}).
-Random seeds and numbers of trials are specified in all cases.
-Tail-probability estimates and intervals use floating-point values;
-tail membership is determined without rounding the statistics.
-The statistical procedures are described in
-Section~\ref{sec:discussion-montecarlo}.
+Random numbers are used only in the Monte Carlo calculations. The
+random seed and the number of trials are specified for each of them.
+Tail membership is determined without rounding the statistics. The
+exact enumeration of permutations among blocks of equal size is
+performed without random numbers by
+\texttt{equal\_size\_permutations.py} and independently verified by
+\texttt{verify\_equal\_size\_permutations.py}. The statistical
+procedures are described in Section~\ref{sec:discussion-montecarlo}.
 
 \paragraph{Supplementary visualizer.}
 \texttt{visualization.html} provides an interactive view of the
@@ -934,45 +902,27 @@ version is available at
 The analysis scripts, the independent cross-check implementations and the visualizer were developed and checked with the assistance of AI tools: Gemini (Google) in Google AI Studio in 2025--2026, and Claude (Anthropic) and Codex (OpenAI) in 2026. The then-current model versions were used, including Gemini 2.5 Pro, Claude Opus 4.8, Claude Opus 5, Claude Opus 5.5, GPT-5.6 Sol, GPT-6 Astra, GPT-6.2 Astra and GPT-6.3 Astra. The author specified the calculations and checks, reviewed the code and takes responsibility for it. No reported number was produced by these tools directly: the deterministic results are computed by the scripts from the input datasets, the Monte Carlo and exact permutation results are reproduced by independent implementations, and the scripts and data are archived with the release. The figures are drawn by the visualizer, which computes the displayed values from the amino-acid data; these values were checked against the computed tables, and no figure was generated by a generative AI tool.
 
 \paragraph{Supplementary control datasets.}
-\texttt{controls.py} reads the same five input files, uses only the
-Python standard library and writes four deterministic datasets:
+The script \texttt{controls.py} uses the same five input files and
+writes four deterministic datasets:
 \begin{itemize}
-  \item \texttt{position\_axis\_analysis.csv} separately applies
-        the three binary chemical classifications Keto/Amino,
-        Strong/Weak and Purine/Pyrimidine to the first, second and
-        third codon positions at three analytical levels:
-        the service-excluded pool, Key~0 and Key~1. For each side it
-        records the four nucleon quantities and their residues
-        modulo~$37$;
-  \item \texttt{prime\_divisibility\_scan.csv} scans every prime up
-        to~$97$ over three value sets: all four quantities of the
-        $17$ groups whose $T$, $P$, $N$ and $\Delta$ values coincide
-        under Key~0 and Key~1 (exactly the groups that contain no
-        service codons); all Key~0 quantities; and all Key~1
-        quantities. For each prime it records the numbers of
-        divisible instances, distinct non-zero values and distinct odd
-        cores, together with a reference value $m/p$ for $m$ distinct
-        values. This reference describes residue uniformity and is not
-        a statistical null model or a $p$-value;
-  \item \texttt{position\_asymmetry\_ncbi.csv} applies the
-        Keto/Amino classification to each of the three positions of
-        all 27 NCBI tables under Model~1 and Model~2. For $T$,
-        $P$, $N$ and
-        $\Delta$, it records directed Keto-minus-Amino differences,
-        their residues modulo~$37$ and position-level summary flags;
-  \item \texttt{representation\_sensitivity.csv} recomputes 13
-        explicitly listed absolute and difference quantities under
-        three representations of the encoded amino acid. Relative to
-        the neutral free molecule, the proton and neutron offsets are
-        $(0,0)$ for the free molecule itself, $(-10,-8)$ for the
-        peptide residue, and $(0,0)$ for the zwitterion. For every
-        quantity, the file records the result under each representation
-        and its agreement with the free-molecule baseline.
+  \item \texttt{position\_axis\_analysis.csv} contains $P$, $N$, $T$
+        and $\Delta$ and their residues modulo~$37$ for the three
+        chemical axes applied in turn to each codon position in the
+        service-excluded pool, under Key~0 and under Key~1;
+  \item \texttt{prime\_divisibility\_scan.csv} contains the results of
+        testing divisibility by every prime up to~$97$ for three sets
+        of quantities: the $17$ groups without service codons and all
+        33 groups under Key~0 and under Key~1;
+  \item \texttt{position\_asymmetry\_ncbi.csv} contains the
+        Keto-minus-Amino differences of the four quantities for each
+        of the three codon positions in all 27 NCBI tables under both
+        stop-codon models;
+  \item \texttt{representation\_sensitivity.csv} compares 13 absolute
+        and difference quantities under three representations of the
+        amino acid: as the free neutral molecule, the peptide residue
+        and the zwitterion.
 \end{itemize}
-These four files contain the results of three controls---codon
-position, choice of modulus, and molecular representation---and
-of the cross-table comparison of Keto/Amino differences.
-The interpretation is given in
+The methods and results of these checks are discussed in
 Section~\ref{sec:discussion-controls}.
 
 \paragraph{Data and code availability.}
@@ -1959,8 +1909,9 @@ narrows this family to
 $n_{\text{start}} = 0, 37, 74, \ldots$, but in both cases
 the minimal total added contribution is attained at
 $n_{\text{start}} = 0$ and $n_{\text{stop}} = 37$. For the
-proton component the divisibility requirement does change
-the minimum. The structure of the solution families and
+proton component the divisibility requirement increases
+the minimal total contribution by four protons. The structure
+of the solution families and
 the role of each condition are addressed in
 Section~\ref{sec:results-key1-uniqueness}.
 
@@ -3375,8 +3326,10 @@ $p_{\mathrm{MC}}=(b+1)/(M+1)$, and the parentheses give the $95\%$
 Wilson interval for the proportion $b/M$. Methionine is fixed at
 $\mathrm{ATG}$ in both rightmost columns. The penultimate column gives
 $p_{\mathrm{MC}}$ estimates from $10^{6}$ permutations of the other
-$19$ amino acids among all remaining blocks. A dash indicates that no
-estimate is reported. The last column restricts permutations to
+$19$ amino acids among all remaining blocks. Only \texttt{S2},
+\texttt{S4sense} and \texttt{S4pos} were evaluated in this model. In
+this column, dashes mark the summaries that were not tested. The last
+column restricts permutations to
 equal-sized blocks and reports how many of the~$252$ equiprobable
 classes yield a result at least as extreme as that of the standard
 code, as determined by exact enumeration. \texttt{S1} is an indicator equal to $1$ if
@@ -3562,7 +3515,9 @@ The permutations therefore fall into $252$ equiprobable classes with
 identical sums within each class, and the tail fractions are computed
 by exact enumeration. The proton and neutron sums of the entire
 service-excluded pool, the Keto/Amino differences, the Key~1
-assignment and the nucleon sum of Octet~I are the same in all classes. Of the $36$ quantities in
+assignment and the nucleon sum of Octet~I are the same in all classes.
+Both sums tested by \texttt{S1} remain divisible by~$37$, so
+\texttt{S1} equals~$1$ in all $252$ classes. Of the $36$ quantities in
 \texttt{S2}, $28$ are constant, including $12$ of the $13$
 divisibilities of the standard code; across the classes, \texttt{S2}
 equals $12$, $13$ or~$14$. The number of classes with a result at
